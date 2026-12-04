@@ -2,7 +2,7 @@
 
 Bot Discord untuk auto-claim daily rewards dan notifikasi feed:
 
-- **Hoyolab**: Genshin Impact, Honkai Star Rail, Honkai Impact 3rd, Tears of Themis, Zenless Zone Zero
+- **Hoyolab**: Genshin Impact, Honkai Star Rail, Honkai Impact 3rd, Tears of Themis, Zenless Zone Zero, Petit Planet
 - **SKPORT/Endfield**: Arknights: Endfield
 - **Crunchyroll**: episode terbaru, rilis, lineup, dan subtitle (butuh `CR_ETP_RT`)
 - **Feed lain**: U2 BDMV dan YouTube
@@ -129,6 +129,8 @@ Bot Discord untuk auto-claim daily rewards dan notifikasi feed:
     - `account_id_v2` (atau `account_id`)
 5. Gabungkan formatnya:
    `ltoken_v2=...; ltuid_v2=...; cookie_token_v2=...; account_id_v2=...;`
+
+Catatan **Petit Planet**: memakai cookie HoYoLAB yang sama. Pilih `Petit Planet` di `/setup-hoyolab` (maksimal 6 game). Reward login harian diklaim lewat check-in HoYoLAB; kode redeem ditukar lewat halaman [Petit Planet Redeem](https://planet.hoyoverse.com/en-us/redeem). Jika server meminta verifikasi risiko/CAPTCHA, bot akan mengembalikan pesan agar kode ditukar manual di halaman tersebut.
 
 ### Endfield/SKPORT Token
 

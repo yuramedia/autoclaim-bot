@@ -22,7 +22,8 @@ const GAME_SELECT_OPTIONS: Array<{ key: HoyolabGameKey; emoji: string }> = [
     { key: "starRail", emoji: "🚂" },
     { key: "zenlessZoneZero", emoji: "💤" },
     { key: "honkai3", emoji: "☄️" },
-    { key: "tearsOfThemis", emoji: "⚖️" }
+    { key: "tearsOfThemis", emoji: "⚖️" },
+    { key: "petitPlanet", emoji: "🪐" }
 ];
 
 /**
@@ -110,7 +111,7 @@ export async function handleHoyolabModal(interaction: ModalSubmitInteraction): P
             .setCustomId("hoyolab-games-select")
             .setPlaceholder("Select games to auto-claim")
             .setMinValues(1)
-            .setMaxValues(5)
+            .setMaxValues(GAME_SELECT_OPTIONS.length)
             .addOptions(
                 GAME_SELECT_OPTIONS.map(({ key, emoji }) =>
                     new StringSelectMenuOptionBuilder().setLabel(GAME_DISPLAY_NAMES[key]).setValue(key).setEmoji(emoji)

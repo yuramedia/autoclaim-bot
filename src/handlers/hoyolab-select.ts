@@ -21,7 +21,8 @@ export async function handleHoyolabSelect(interaction: StringSelectMenuInteracti
             starRail: selectedGames.includes("starRail"),
             honkai3: selectedGames.includes("honkai3"),
             tearsOfThemis: selectedGames.includes("tearsOfThemis"),
-            zenlessZoneZero: selectedGames.includes("zenlessZoneZero")
+            zenlessZoneZero: selectedGames.includes("zenlessZoneZero"),
+            petitPlanet: selectedGames.includes("petitPlanet")
         };
 
         const updated = await updateHoyolabGames(interaction.user.id, games);

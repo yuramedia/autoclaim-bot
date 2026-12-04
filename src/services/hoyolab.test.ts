@@ -24,7 +24,12 @@ const http = {
     postResponse: { data: { retcode: 0, message: "OK" } } as FakeResponse,
     getResponse: { data: { retcode: 0 } } as FakeResponse,
     // Set to a string to make the next HTTP call throw with that message.
-    shouldThrow: false as boolean | string
+    shouldThrow: false as boolean | string,
+    // Recorded requests for assertions on endpoints, bodies and headers.
+    lastPostUrl: "",
+    lastGetUrl: "",
+    lastBody: null as unknown,
+    lastConfig: null as unknown
 };
 
 // Bun hoists mock.module calls above static imports, so this mock is in
@@ -32,13 +37,18 @@ const http = {
 mock.module("axios", () => ({
     default: {
         create: () => ({
-            post: async (_url: string, _data?: unknown, _cfg?: unknown) => {
+            post: async (url: string, data?: unknown, cfg?: unknown) => {
+                http.lastPostUrl = url;
+                http.lastBody = data;
+                http.lastConfig = cfg;
                 if (http.shouldThrow) {
                     throw new Error(typeof http.shouldThrow === "string" ? http.shouldThrow : "Network error");
                 }
                 return http.postResponse;
             },
-            get: async (_url: string, _cfg?: unknown) => {
+            get: async (url: string, cfg?: unknown) => {
+                http.lastGetUrl = url;
+                http.lastConfig = cfg;
                 if (http.shouldThrow) {
                     throw new Error(typeof http.shouldThrow === "string" ? http.shouldThrow : "Network error");
                 }
@@ -164,12 +174,23 @@ describe("HoyolabService.claimGame", () => {
     });
 
     test("works for every supported game key", async () => {
-        const keys = ["genshin", "starRail", "honkai3", "tearsOfThemis", "zenlessZoneZero"];
+        const keys = ["genshin", "starRail", "honkai3", "tearsOfThemis", "zenlessZoneZero", "petitPlanet"];
         for (const key of keys) {
             http.postResponse = { data: { retcode: 0, message: "OK" } };
             const result = await service.claimGame(key);
             expect(result.success, `${key} should succeed`).toBe(true);
         }
+    });
+
+    test("Petit Planet sends act_id in the body and the signgame header", async () => {
+        http.postResponse = { data: { retcode: 0, message: "OK" } };
+        const result = await service.claimGame("petitPlanet");
+        expect(result.success).toBe(true);
+        expect(result.game).toBe("Petit Planet");
+        expect(http.lastPostUrl).toContain("act_id=e202611201450041");
+        expect(http.lastBody).toMatchObject({ act_id: "e202611201450041" });
+        const cfg = http.lastConfig as { headers: Record<string, string> };
+        expect(cfg.headers["x-rpc-signgame"]).toBe("hyg");
     });
 });
 
@@ -223,6 +244,14 @@ describe("HoyolabService.claimAll", () => {
     test("returns an empty array when the enabled map is empty", async () => {
         const results = await service.claimAll({});
         expect(results).toHaveLength(0);
+    });
+
+    test("claims Petit Planet when it is the only enabled game", async () => {
+        const results = await service.claimAll({
+            petitPlanet: true
+        });
+        expect(results).toHaveLength(1);
+        expect(results[0]!.game).toBe("Petit Planet");
     });
 });
 
@@ -320,5 +349,33 @@ describe("HoyolabService.redeemCode", () => {
         http.getResponse = { data: { retcode: 0 } };
         const result = await svc.redeemCode("genshin", mockAccount, "CODE");
         expect(result.success).toBe(true);
+    });
+
+    test("Petit Planet uses the verified risk endpoint without a DS header", async () => {
+        const svc = new HoyolabService("ltoken_v2=abc; ltuid_v2=123; cookie_token_v2=xyz;");
+        const planetAccount = { ...mockAccount, game_biz: "hyg_global", region: "prod_official_asia" };
+        http.postResponse = { data: { retcode: 0, data: { msg: "Redeemed successfully" } } };
+        const result = await svc.redeemCode("petitPlanet", planetAccount, "PTPL1204");
+
+        expect(result.success).toBe(true);
+        expect(http.lastPostUrl).toContain(
+            "https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyRisk?"
+        );
+        expect(http.lastPostUrl).toContain("game_biz=hyg_global");
+        expect(http.lastPostUrl).toContain("platform=4");
+        expect(http.lastPostUrl).toContain("device_uuid=");
+        const cfg = http.lastConfig as { headers: Record<string, string> };
+        expect(cfg.headers["x-rpc-language"]).toBe("en");
+        expect(cfg.headers["DS"]).toBeUndefined();
+    });
+
+    test("Petit Planet CAPTCHA risk returns a manual-redemption message", async () => {
+        const svc = new HoyolabService("ltoken_v2=abc; ltuid_v2=123; cookie_token_v2=xyz;");
+        const planetAccount = { ...mockAccount, game_biz: "hyg_global" };
+        http.postResponse = { data: { retcode: 0, data: { gee_test_param: { should_pop_verify: true } } } };
+        const result = await svc.redeemCode("petitPlanet", planetAccount, "PTPL1204");
+
+        expect(result.success).toBe(false);
+        expect(result.message).toContain("Risk verification required");
     });
 });

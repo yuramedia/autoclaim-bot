@@ -3,7 +3,7 @@
  * Handles daily check-in and code redemption for HoYoverse games
  */
 
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import axios, { type AxiosInstance } from "axios";
 import type { ClaimResult, GameAccount, TokenValidation, RedeemResult } from "../types";
 import { HOYOLAB_GAMES, HOYOLAB_HEADERS, HOYOLAB_REDEEM_URLS, HOYOLAB_DS_SALT } from "../constants";
@@ -70,8 +70,22 @@ export class HoyolabService {
                 Object.assign(headers, game.extraHeaders);
             }
 
+            // Newer check-in pages (Petit Planet) send act_id plus the selected
+            // role in the POST body. The query string is kept for all games as
+            // a compatibility fallback.
+            let body: Record<string, string> | null = null;
+            if (game.claimInBody) {
+                body = { act_id: game.actId };
+                const accounts = await this.getGameAccounts(gameKey);
+                const account = accounts[0];
+                if (account) {
+                    body.region = account.region;
+                    body.uid = account.game_uid;
+                }
+            }
+
             // Retry transient network failures with exponential backoff
-            const response = await withRetry(() => this.client.post(url, null, { headers }), { retries: 2 });
+            const response = await withRetry(() => this.client.post(url, body, { headers }), { retries: 2 });
             const data = response.data;
 
             if (data.retcode === 0 || data.message === "OK") {
@@ -214,7 +228,7 @@ export class HoyolabService {
             };
         }
 
-        // Determine base URL based on game
+        const mode = game.redeemMode ?? "hyl";
         const baseUrl = HOYOLAB_REDEEM_URLS[gameKey] || "https://sg-hk4e-api.hoyolab.com";
 
         const params = new URLSearchParams({
@@ -225,34 +239,69 @@ export class HoyolabService {
             game_biz: game.bizName
         });
 
-        const url = `${baseUrl}/common/apicdkey/api/webExchangeCdkeyHyl?${params.toString()}`;
+        // Site-verified flow for Petit Planet: the CDKEY widget posts to
+        // /webExchangeCdkeyRisk with platform + a browser device UUID. Games
+        // using the legacy Hyl endpoint keep their existing DS-authenticated GET.
+        if (mode === "risk") {
+            params.set("platform", "4");
+            params.set("device_uuid", randomUUID());
+        }
+        if (mode === "standard") {
+            params.set("t", String(Date.now()));
+        }
+
+        const path =
+            mode === "hyl"
+                ? "/common/apicdkey/api/webExchangeCdkeyHyl"
+                : mode === "risk"
+                  ? "/webExchangeCdkeyRisk"
+                  : "/webExchangeCdkey";
+        const url = `${baseUrl}${path}?${params.toString()}`;
+        const origin = mode === "hyl" ? "https://act.hoyolab.com" : "https://planet.hoyoverse.com";
 
         try {
-            logger.debug({ uid: account.game_uid, game: gameKey }, "[Redeem] Attempting to redeem");
+            logger.debug({ uid: account.game_uid, game: gameKey, mode }, "[Redeem] Attempting to redeem");
             logger.debug({ uid: account.game_uid, game: gameKey, region: account.region }, "[Redeem] Request params");
 
-            const headers = {
-                "x-rpc-app_version": "1.5.0",
-                "x-rpc-client_type": "5",
-                "x-rpc-language": "en-us",
-                DS: this.generateDS(),
+            const headers: Record<string, string> = {
                 Cookie: this.token,
                 "User-Agent":
                     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                Origin: "https://act.hoyolab.com",
-                Referer: "https://act.hoyolab.com/"
+                Origin: origin,
+                Referer: `${origin}/`
             };
 
-            const response = await this.client.get(url, { headers });
+            if (mode === "hyl") {
+                headers["x-rpc-app_version"] = "1.5.0";
+                headers["x-rpc-client_type"] = "5";
+                headers["x-rpc-language"] = "en-us";
+                headers["DS"] = this.generateDS();
+            } else {
+                headers["x-rpc-language"] = "en";
+            }
+
+            const response =
+                mode === "risk"
+                    ? await this.client.post(url, null, { headers })
+                    : await this.client.get(url, { headers });
             const data = response.data;
 
             logger.debug({ code, retcode: data.retcode, message: data.message }, "[Redeem] Response");
 
-            if (data.retcode === 0) {
-                return { success: true, message: "Redeemed successfully" };
+            // Risk-controlled games may demand a CAPTCHA the bot cannot solve.
+            if (data.data?.gee_test_param?.should_pop_verify) {
+                return {
+                    success: false,
+                    message:
+                        "Risk verification required — please redeem manually at https://planet.hoyoverse.com/en-us/redeem"
+                };
             }
 
-            return { success: false, message: data.message };
+            if (data.retcode === 0) {
+                return { success: true, message: data.data?.msg || "Redeemed successfully" };
+            }
+
+            return { success: false, message: data.message || "Redemption failed" };
         } catch (error: unknown) {
             const err = error as { message?: string };
             return { success: false, message: err.message || "Request failed" };

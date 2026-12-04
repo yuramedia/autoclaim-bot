@@ -39,6 +39,20 @@ export const HOYOLAB_GAMES: Record<string, GameConfig> = {
         url: "https://sg-public-api.hoyolab.com/event/luna/os/sign",
         actId: "e202308141137581",
         bizName: "nxx_global"
+    },
+    // Values verified from the live Petit Planet HoYoLAB check-in page:
+    // act_id/biz from the signin URL, sign endpoint + x-rpc-signgame from the
+    // page bundle (communityApiHost("hyg") + "/sign", preloadConfigs headers).
+    petitPlanet: {
+        name: "Petit Planet",
+        url: "https://sg-act-public-api.hoyolab.com/event/luna/hyg/os/sign",
+        actId: "e202611201450041",
+        bizName: "hyg_global",
+        extraHeaders: {
+            "x-rpc-signgame": "hyg"
+        },
+        claimInBody: true,
+        redeemMode: "risk"
     }
 } as const;
 
@@ -59,7 +73,10 @@ export const HOYOLAB_HEADERS = {
 export const HOYOLAB_REDEEM_URLS: Record<string, string> = {
     genshin: "https://sg-hk4e-api.hoyolab.com",
     starRail: "https://sg-hkrpg-api.hoyolab.com",
-    zenlessZoneZero: "https://public-operation-nap.hoyoverse.com"
+    zenlessZoneZero: "https://public-operation-nap.hoyoverse.com",
+    // Verified from https://planet.hoyoverse.com/en-us/redeem — the CDKEY widget
+    // maps hyg_global to this API host (cdkey bundle: CDKEY_API_CONFIG).
+    petitPlanet: "https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api"
 } as const;
 
 /** Salt for Dynamic Secret generation */

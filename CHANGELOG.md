@@ -23,6 +23,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Petit Planet support** — daily check-in via HoYoLAB (`act_id=e202611201450041`, `biz=hyg_global`, `x-rpc-signgame=hyg`), opsi game di `/setup-hoyolab` & `/status`, dan redeem code via endpoint `hyg-sdk-os.hoyoverse.com` (dengan deteksi risk/CAPTCHA)
 - `CR_ETP_RT` — konfigurasi cookie `etp_rt` untuk auth Crunchyroll account-scoped
 - `src/services/crunchyroll-auth.ts` + test — builder request `etp_rt_cookie` dan `maskCredential()`
 - `config.env` — centralize `NODE_ENV` ke `src/config.ts`

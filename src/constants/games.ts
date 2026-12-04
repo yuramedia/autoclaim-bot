@@ -4,7 +4,7 @@
  */
 
 /** Game key type for type-safety */
-export type HoyolabGameKey = "genshin" | "starRail" | "honkai3" | "tearsOfThemis" | "zenlessZoneZero";
+export type HoyolabGameKey = "genshin" | "starRail" | "honkai3" | "tearsOfThemis" | "zenlessZoneZero" | "petitPlanet";
 
 /** Full display names for each game */
 export const GAME_DISPLAY_NAMES: Record<HoyolabGameKey, string> = {
@@ -12,7 +12,8 @@ export const GAME_DISPLAY_NAMES: Record<HoyolabGameKey, string> = {
     starRail: "Honkai: Star Rail",
     honkai3: "Honkai Impact 3rd",
     tearsOfThemis: "Tears of Themis",
-    zenlessZoneZero: "Zenless Zone Zero"
+    zenlessZoneZero: "Zenless Zone Zero",
+    petitPlanet: "Petit Planet"
 };
 
 /** Short names for compact display */
@@ -21,7 +22,8 @@ export const GAME_SHORT_NAMES: Record<HoyolabGameKey, string> = {
     starRail: "HSR",
     honkai3: "HI3",
     tearsOfThemis: "ToT",
-    zenlessZoneZero: "ZZZ"
+    zenlessZoneZero: "ZZZ",
+    petitPlanet: "PP"
 };
 
 /** Emoji icons for each game */
@@ -30,7 +32,8 @@ export const GAME_ICONS: Record<HoyolabGameKey, string> = {
     starRail: "🚂",
     honkai3: "⚡",
     tearsOfThemis: "⚖️",
-    zenlessZoneZero: "📺"
+    zenlessZoneZero: "📺",
+    petitPlanet: "🪐"
 };
 
 /** Color codes for embeds (hex) */
@@ -39,7 +42,8 @@ export const GAME_COLORS: Record<HoyolabGameKey, number> = {
     starRail: 0x9b59b6,
     honkai3: 0x3498db,
     tearsOfThemis: 0xe74c3c,
-    zenlessZoneZero: 0xf39c12
+    zenlessZoneZero: 0xf39c12,
+    petitPlanet: 0xff69b4
 };
 
 /** Endfield constants */

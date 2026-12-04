@@ -18,6 +18,15 @@ export interface GameConfig {
     actId: string;
     bizName: string;
     extraHeaders?: Record<string, string>;
+    /** Send `act_id` (and role info when available) in the JSON body instead of only the query string. */
+    claimInBody?: boolean;
+    /**
+     * Redeem API flow:
+     * - `hyl` (default): `webExchangeCdkeyHyl` with a DS header (Genshin/HSR/ZZZ)
+     * - `standard`: `webExchangeCdkey` without DS (site-verified for newer games)
+     * - `risk`: `webExchangeCdkeyRisk` with platform/device params (site-verified for Petit Planet)
+     */
+    redeemMode?: "hyl" | "standard" | "risk";
 }
 
 /** Game account information from Hoyolab API */

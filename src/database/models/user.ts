@@ -13,6 +13,7 @@ export interface IHoyolabData {
         honkai3: boolean;
         tearsOfThemis: boolean;
         zenlessZoneZero: boolean;
+        petitPlanet: boolean;
     };
     lastClaim?: Date;
     lastClaimResult?: string;
@@ -54,7 +55,8 @@ const HoyolabSchema = new Schema<IHoyolabData>(
             starRail: { type: Boolean, default: false },
             honkai3: { type: Boolean, default: false },
             tearsOfThemis: { type: Boolean, default: false },
-            zenlessZoneZero: { type: Boolean, default: false }
+            zenlessZoneZero: { type: Boolean, default: false },
+            petitPlanet: { type: Boolean, default: false }
         },
         lastClaim: { type: Date },
         lastClaimResult: { type: String }
@@ -186,7 +188,8 @@ export async function updateHoyolabCredentials(
                         starRail: false,
                         honkai3: false,
                         tearsOfThemis: false,
-                        zenlessZoneZero: false
+                        zenlessZoneZero: false,
+                        petitPlanet: false
                     }
                 }
             },

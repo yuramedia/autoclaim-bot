@@ -469,28 +469,28 @@ describe("HoyolabService.redeemCode", () => {
         expect(result.success).toBe(true);
     });
 
-    test("Petit Planet uses the verified risk endpoint without a DS header", async () => {
+    test("Petit Planet uses the same Hyl redemption flow as other HoYo games", async () => {
         const svc = new HoyolabService("ltoken_v2=abc; ltuid_v2=123; cookie_token_v2=xyz;");
         const planetAccount = { ...mockAccount, game_biz: "hyg_global", region: "prod_official_asia" };
-        http.postResponse = { data: { retcode: 0, data: { msg: "Redeemed successfully" } } };
+        http.getResponse = { data: { retcode: 0 } };
+        http.lastGetUrl = "";
+
         const result = await svc.redeemCode("petitPlanet", planetAccount, "PTPL1204");
 
         expect(result.success).toBe(true);
-        expect(http.lastPostUrl).toContain(
-            "https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyRisk?"
-        );
-        expect(http.lastPostUrl).toContain("game_biz=hyg_global");
-        expect(http.lastPostUrl).toContain("platform=4");
-        expect(http.lastPostUrl).toContain("device_uuid=");
+        expect(http.lastGetUrl).toContain("https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api/webExchangeCdkeyHyl?");
+        expect(http.lastGetUrl).toContain("game_biz=hyg_global");
+        expect(http.lastGetUrl).not.toContain("platform=4");
+        expect(http.lastGetUrl).not.toContain("device_uuid=");
         const cfg = http.lastConfig as { headers: Record<string, string> };
-        expect(cfg.headers["x-rpc-language"]).toBe("en");
-        expect(cfg.headers["DS"]).toBeUndefined();
+        expect(cfg.headers["DS"]).toBeDefined();
+        expect(cfg.headers["x-rpc-app_version"]).toBe("1.5.0");
     });
 
     test("Petit Planet CAPTCHA risk returns a manual-redemption message", async () => {
         const svc = new HoyolabService("ltoken_v2=abc; ltuid_v2=123; cookie_token_v2=xyz;");
         const planetAccount = { ...mockAccount, game_biz: "hyg_global" };
-        http.postResponse = { data: { retcode: 0, data: { gee_test_param: { should_pop_verify: true } } } };
+        http.getResponse = { data: { retcode: 0, data: { gee_test_param: { should_pop_verify: true } } } };
         const result = await svc.redeemCode("petitPlanet", planetAccount, "PTPL1204");
 
         expect(result.success).toBe(false);

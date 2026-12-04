@@ -99,7 +99,7 @@ describe("HOYOLAB_GAMES", () => {
         expect(planet?.url).toBe("https://sg-act-public-api.hoyolab.com/event/luna/hyg/os/sign");
         expect(planet?.extraHeaders?.["x-rpc-signgame"]).toBe("hyg");
         expect(planet?.claimInBody).toBe(true);
-        expect(planet?.redeemMode).toBe("risk");
+        expect(planet?.redeemMode).toBeUndefined();
     });
 });
 
@@ -147,8 +147,8 @@ describe("HOYOLAB_REDEEM_URLS", () => {
         expect(HOYOLAB_REDEEM_URLS["zenlessZoneZero"]).toBeDefined();
     });
 
-    test("has the verified Petit Planet redemption API base URL", () => {
-        expect(HOYOLAB_REDEEM_URLS["petitPlanet"]).toBe("https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api");
+    test("Petit Planet uses the same Hyl redemption API host", () => {
+        expect(HOYOLAB_REDEEM_URLS["petitPlanet"]).toBe("https://hyg-sdk-os.hoyoverse.com");
     });
 
     test("all URLs use HTTPS", () => {

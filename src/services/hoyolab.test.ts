@@ -117,7 +117,29 @@ describe("HoyolabService.claimGame", () => {
 
     beforeEach(() => {
         http.shouldThrow = false;
+        http.lastPostUrl = "";
+        http.lastGetUrl = "";
+        http.lastBody = null;
+        http.lastConfig = null;
         http.postResponse = { data: { retcode: 0, message: "OK" } };
+        http.getResponse = {
+            data: {
+                retcode: 0,
+                data: {
+                    list: [
+                        {
+                            game_biz: "hyg_global",
+                            region: "prod_official_asia",
+                            game_uid: "999",
+                            nickname: "Default",
+                            level: 1,
+                            region_name: "Asia",
+                            is_official: true
+                        }
+                    ]
+                }
+            }
+        };
         service = new HoyolabService("ltoken_v2=abc; ltuid_v2=123; cookie_token_v2=xyz;");
     });
 
@@ -232,6 +254,27 @@ describe("HoyolabService.claimGame", () => {
             uid: "222"
         });
     });
+
+    test("includes the stable game key in the result", async () => {
+        const result = await service.claimGame("tearsOfThemis");
+        expect(result.gameKey).toBe("tearsOfThemis");
+    });
+
+    test("flags 'Character info not found' as a no-account result", async () => {
+        http.postResponse = { data: { retcode: -100, message: "Character info not found" } };
+        const result = await service.claimGame("tearsOfThemis");
+        expect(result.success).toBe(false);
+        expect(result.noAccount).toBe(true);
+        expect(result.gameKey).toBe("tearsOfThemis");
+    });
+
+    test("flags an empty role list as a no-account result without claiming", async () => {
+        http.getResponse = { data: { retcode: 0, data: { list: [] } } };
+        const result = await service.claimGame("petitPlanet");
+        expect(result.success).toBe(false);
+        expect(result.noAccount).toBe(true);
+        expect(http.lastPostUrl).toBe("");
+    });
 });
 
 // ── HoyolabService.claimAll ───────────────────────────────────────────────────
@@ -241,7 +284,29 @@ describe("HoyolabService.claimAll", () => {
 
     beforeEach(() => {
         http.shouldThrow = false;
+        http.lastPostUrl = "";
+        http.lastGetUrl = "";
+        http.lastBody = null;
+        http.lastConfig = null;
         http.postResponse = { data: { retcode: 0, message: "OK" } };
+        http.getResponse = {
+            data: {
+                retcode: 0,
+                data: {
+                    list: [
+                        {
+                            game_biz: "hyg_global",
+                            region: "prod_official_asia",
+                            game_uid: "999",
+                            nickname: "Default",
+                            level: 1,
+                            region_name: "Asia",
+                            is_official: true
+                        }
+                    ]
+                }
+            }
+        };
         service = new HoyolabService("ltoken_v2=abc; ltuid_v2=123;");
     });
 

@@ -4,8 +4,9 @@
  */
 
 import { SlashCommandBuilder, type ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from "discord.js";
-import { User, recordClaimHistory } from "../database";
+import { User, recordClaimHistory, disableHoyolabGames } from "../database";
 import { HoyolabService, formatHoyolabResults } from "../services/hoyolab";
+import { DEFAULT_HOYOLAB_GAMES, getGameDisplayName, type HoyolabGameKey } from "../constants/games";
 import { EndfieldService, formatEndfieldResult } from "../services/endfield";
 import { logger } from "../core/logger";
 import { decryptTokenCompat, encryptToken } from "../utils/token-crypto";
@@ -85,7 +86,20 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                 try {
                     const hoyolabDecrypt = decryptTokenCompat(user.hoyolab.token);
                     const hoyolabService = new HoyolabService(hoyolabDecrypt.value);
-                    const results = await hoyolabService.claimAll(user.hoyolab.games);
+                    // Legacy documents may miss newer game keys; treat them as enabled.
+                    const games = { ...DEFAULT_HOYOLAB_GAMES, ...user.hoyolab.games };
+                    const results = await hoyolabService.claimAll(games);
+
+                    const noAccountKeys = results
+                        .filter(result => result.noAccount && result.gameKey)
+                        .map(result => result.gameKey as HoyolabGameKey);
+                    if (noAccountKeys.length > 0) {
+                        await disableHoyolabGames(userId, noAccountKeys);
+                    }
+                    const disabledNote = noAccountKeys.length
+                        ? "\n🔕 Auto-disabled (no account): " +
+                          noAccountKeys.map(key => getGameDisplayName(key)).join(", ")
+                        : "";
 
                     // Atomic update — avoids race with scheduler overwriting the same document
                     const hoyolabResultText = results.map(r => `${r.game}: ${r.success ? "✅" : "❌"}`).join(", ");
@@ -110,7 +124,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                         }))
                     );
 
-                    return { name: "🌟 Hoyolab", value: formatHoyolabResults(results) };
+                    return { name: "🌟 Hoyolab", value: formatHoyolabResults(results) + disabledNote };
                 } catch (error) {
                     logger.error(error, "[Claim] Hoyolab claim failed");
                     const msg = error instanceof Error ? error.message : String(error);

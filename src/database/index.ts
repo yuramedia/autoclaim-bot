@@ -26,6 +26,7 @@ export {
     updateHoyolabCredentials,
     updateEndfieldCredentials,
     updateHoyolabGames,
+    disableHoyolabGames,
     updateUserClaimResult,
     updateUserSettings,
     deleteUserData,

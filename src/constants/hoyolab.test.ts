@@ -7,7 +7,13 @@
  */
 
 import { describe, test, expect } from "bun:test";
-import { HOYOLAB_GAMES, HOYOLAB_HEADERS, HOYOLAB_REDEEM_URLS, HOYOLAB_DS_SALT } from "./hoyolab";
+import {
+    HOYOLAB_GAMES,
+    HOYOLAB_HEADERS,
+    HOYOLAB_REDEEM_URLS,
+    HOYOLAB_DS_SALT,
+    HOYOLAB_NO_ACCOUNT_PATTERNS
+} from "./hoyolab";
 
 const SUPPORTED_GAME_KEYS = [
     "genshin",
@@ -173,5 +179,14 @@ describe("HOYOLAB_DS_SALT", () => {
     test("is at least 16 characters long", () => {
         // The current salt is 32 chars; guard against accidental truncation.
         expect(HOYOLAB_DS_SALT.length).toBeGreaterThanOrEqual(16);
+    });
+});
+
+// ── HOYOLAB_NO_ACCOUNT_PATTERNS ────────────────────────────────────────────────
+
+describe("HOYOLAB_NO_ACCOUNT_PATTERNS", () => {
+    test("recognises the 'Character info not found' API message", () => {
+        const message = "Character info not found";
+        expect(HOYOLAB_NO_ACCOUNT_PATTERNS.some(pattern => message.toLowerCase().includes(pattern))).toBe(true);
     });
 });

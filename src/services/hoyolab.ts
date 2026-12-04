@@ -6,7 +6,13 @@
 import { createHash, randomUUID } from "crypto";
 import axios, { type AxiosInstance } from "axios";
 import type { ClaimResult, GameAccount, TokenValidation, RedeemResult } from "../types";
-import { HOYOLAB_GAMES, HOYOLAB_HEADERS, HOYOLAB_REDEEM_URLS, HOYOLAB_DS_SALT } from "../constants";
+import {
+    HOYOLAB_GAMES,
+    HOYOLAB_HEADERS,
+    HOYOLAB_REDEEM_URLS,
+    HOYOLAB_DS_SALT,
+    HOYOLAB_NO_ACCOUNT_PATTERNS
+} from "../constants";
 import { logger } from "../core/logger";
 import { withRetry } from "../utils/http";
 
@@ -47,12 +53,24 @@ export class HoyolabService {
         return `${t},${r},${h}`;
     }
 
+    /** Returns true when the API says this account has no character/role for the game. */
+    private hasNoAccount(message: string): boolean {
+        const normalized = message.toLowerCase();
+        return HOYOLAB_NO_ACCOUNT_PATTERNS.some(pattern => normalized.includes(pattern));
+    }
+
     /**
      * Claim daily reward for a specific game
      * @param gameKey - Game identifier (genshin, starRail, etc.)
-     * @returns Claim result with success status and message
+     * @returns Claim result with success status, message and stable game key
      */
     async claimGame(gameKey: string): Promise<ClaimResult> {
+        const result = await this.claimGameInternal(gameKey);
+        return { ...result, gameKey };
+    }
+
+    /** Internal claim implementation; the public wrapper attaches `gameKey`. */
+    private async claimGameInternal(gameKey: string): Promise<ClaimResult> {
         const game = HOYOLAB_GAMES[gameKey];
         if (!game) {
             return {
@@ -77,6 +95,14 @@ export class HoyolabService {
             if (game.claimInBody) {
                 body = { act_id: game.actId };
                 const accounts = await this.getGameAccounts(gameKey);
+                if (accounts.length === 0) {
+                    return {
+                        success: false,
+                        game: game.name,
+                        message: "Character info not found",
+                        noAccount: true
+                    };
+                }
                 // HoYoLAB marks the account actually bound to the cookie with
                 // is_chosen; never blindly claim on the first returned role.
                 const account = accounts.find(role => role.is_chosen) ?? accounts[0];
@@ -117,10 +143,12 @@ export class HoyolabService {
                 };
             }
 
+            const message = data.message || "Unknown error";
             return {
                 success: false,
                 game: game.name,
-                message: data.message || "Unknown error"
+                message,
+                noAccount: this.hasNoAccount(message)
             };
         } catch (error: unknown) {
             const err = error as { message?: string };

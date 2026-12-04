@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from "mongoose";
 import { logger } from "../../core/logger";
+import { DEFAULT_HOYOLAB_GAMES, type HoyolabGameKey } from "../../constants/games";
 
 /**
  * Interface representing the Hoyolab daily auto-claim credentials and configuration data.
@@ -51,12 +52,12 @@ const HoyolabSchema = new Schema<IHoyolabData>(
         token: { type: String, required: true },
         accountName: { type: String, default: "Unknown" },
         games: {
-            genshin: { type: Boolean, default: false },
-            starRail: { type: Boolean, default: false },
-            honkai3: { type: Boolean, default: false },
-            tearsOfThemis: { type: Boolean, default: false },
-            zenlessZoneZero: { type: Boolean, default: false },
-            petitPlanet: { type: Boolean, default: false }
+            genshin: { type: Boolean, default: DEFAULT_HOYOLAB_GAMES.genshin },
+            starRail: { type: Boolean, default: DEFAULT_HOYOLAB_GAMES.starRail },
+            honkai3: { type: Boolean, default: DEFAULT_HOYOLAB_GAMES.honkai3 },
+            tearsOfThemis: { type: Boolean, default: DEFAULT_HOYOLAB_GAMES.tearsOfThemis },
+            zenlessZoneZero: { type: Boolean, default: DEFAULT_HOYOLAB_GAMES.zenlessZoneZero },
+            petitPlanet: { type: Boolean, default: DEFAULT_HOYOLAB_GAMES.petitPlanet }
         },
         lastClaim: { type: Date },
         lastClaimResult: { type: String }
@@ -183,14 +184,7 @@ export async function updateHoyolabCredentials(
                 $set,
                 $setOnInsert: {
                     settings: { notifyOnClaim: true },
-                    "hoyolab.games": {
-                        genshin: false,
-                        starRail: false,
-                        honkai3: false,
-                        tearsOfThemis: false,
-                        zenlessZoneZero: false,
-                        petitPlanet: false
-                    }
+                    "hoyolab.games": { ...DEFAULT_HOYOLAB_GAMES }
                 }
             },
             { new: true, upsert: true }
@@ -249,6 +243,29 @@ export async function updateHoyolabGames(discordId: string, games: Record<string
         return await User.findOneAndUpdate({ discordId }, { $set: { "hoyolab.games": games } }, { new: true });
     } catch (error) {
         logger.error(error, `[updateHoyolabGames] Failed for user ${discordId}`);
+        throw error;
+    }
+}
+
+/**
+ * Permanently disables games whose account has no bound character/role.
+ * The user can re-enable them later via the game selection menu.
+ *
+ * @param discordId - The user's Discord ID.
+ * @param gameKeys - Game keys to turn off.
+ */
+export async function disableHoyolabGames(discordId: string, gameKeys: HoyolabGameKey[]): Promise<void> {
+    if (gameKeys.length === 0) return;
+
+    const $set: Record<string, boolean> = {};
+    for (const key of gameKeys) {
+        $set[`hoyolab.games.${key}`] = false;
+    }
+
+    try {
+        await User.updateOne({ discordId }, { $set });
+    } catch (error) {
+        logger.error(error, `[disableHoyolabGames] Failed for user ${discordId}`);
         throw error;
     }
 }

@@ -9,6 +9,10 @@ export interface ClaimResult {
     game: string;
     message: string;
     alreadyClaimed?: boolean;
+    /** Stable config key (e.g. `petitPlanet`) used for persistence, not the display name. */
+    gameKey?: string;
+    /** True when the account has no bound character/role for this game. */
+    noAccount?: boolean;
 }
 
 /** Configuration for a Hoyolab game */

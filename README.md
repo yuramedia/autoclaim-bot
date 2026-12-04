@@ -39,14 +39,25 @@ Bot Discord untuk auto-claim daily rewards dan notifikasi feed:
     bun start
     ```
 
+### User yang sudah terdaftar sebelum Petit Planet
+
+Tidak perlu token baru. Semua 6 game (termasuk Petit Planet) kini aktif secara default. Jika sebuah game tidak punya character/akun yang terikat, bot akan menonaktifkannya otomatis setelah percobaan pertama agar tidak gagal setiap hari — user bisa mengaktifkannya lagi lewat `/setup-hoyolab-games`. Untuk menyamakan bentuk dokumen di database, owner bot bisa menjalankan migrasi opsional:
+
+```bash
+bun run migrate:hoyolab-games
+```
+
+Script ini menulis keenam flag game ke `true` untuk user yang sudah punya token; penonaktifan game tanpa akun tetap dilakukan otomatis saat claim.
+
 ## Commands
 
 ### 🔧 Setup
 
-| Command           | Description                         |
-| ----------------- | ----------------------------------- |
-| `/setup-hoyolab`  | Simpan token Hoyolab dan pilih game |
-| `/setup-endfield` | Simpan token SKPORT/Endfield        |
+| Command                | Description                                    |
+| ---------------------- | ---------------------------------------------- |
+| `/setup-hoyolab`       | Simpan token Hoyolab dan pilih game            |
+| `/setup-hoyolab-games` | Ubah daftar game Hoyolab tanpa mengulang token |
+| `/setup-endfield`      | Simpan token SKPORT/Endfield                   |
 
 ### 🎮 Claim & Redeem
 

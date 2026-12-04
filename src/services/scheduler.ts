@@ -7,7 +7,15 @@
 import cron from "node-cron";
 import { Client } from "discord.js";
 import { ramen } from "../core/ramen";
-import { User, type IUser, recordClaimHistory, ensureDatabaseConnected, isDatabaseConnected } from "../database";
+import {
+    User,
+    type IUser,
+    recordClaimHistory,
+    disableHoyolabGames,
+    ensureDatabaseConnected,
+    isDatabaseConnected
+} from "../database";
+import { DEFAULT_HOYOLAB_GAMES, getGameDisplayName, type HoyolabGameKey } from "../constants/games";
 import { HoyolabService, formatHoyolabResults } from "./hoyolab";
 import { EndfieldService, formatEndfieldResult } from "./endfield";
 import { config } from "../config";
@@ -294,8 +302,23 @@ async function executeUserClaims(user: ClaimUserRecord): Promise<void> {
         try {
             const hoyolabDecrypt = decryptTokenCompat(user.hoyolab.token);
             const hoyolab = new HoyolabService(hoyolabDecrypt.value);
-            const hoyolabResults = await hoyolab.claimAll(user.hoyolab.games);
-            const resultText = formatHoyolabResults(hoyolabResults);
+            // Missing fields in legacy documents are treated as enabled — the
+            // first claim disables any game the account does not actually have.
+            const games = { ...DEFAULT_HOYOLAB_GAMES, ...user.hoyolab.games };
+            const hoyolabResults = await hoyolab.claimAll(games);
+            const noAccountKeys = hoyolabResults
+                .filter(result => result.noAccount && result.gameKey)
+                .map(result => result.gameKey as HoyolabGameKey);
+            if (noAccountKeys.length > 0) {
+                await disableHoyolabGames(user.discordId, noAccountKeys);
+                logger.info(
+                    `[Scheduler] Disabled ${noAccountKeys.length} game(s) without account for ${user.discordId}`
+                );
+            }
+            const disabledNote = noAccountKeys.length
+                ? "\n🔕 Auto-disabled (no account): " + noAccountKeys.map(key => getGameDisplayName(key)).join(", ")
+                : "";
+            const resultText = formatHoyolabResults(hoyolabResults) + disabledNote;
 
             const hoyolabUpdate: Record<string, unknown> = {
                 "hoyolab.lastClaim": new Date(),

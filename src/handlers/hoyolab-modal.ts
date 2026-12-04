@@ -3,28 +3,12 @@
  * Handles the modal submission for Hoyolab token setup
  */
 
-import {
-    type ModalSubmitInteraction,
-    MessageFlags,
-    StringSelectMenuBuilder,
-    StringSelectMenuOptionBuilder,
-    ActionRowBuilder
-} from "discord.js";
+import { type ModalSubmitInteraction, MessageFlags } from "discord.js";
 import { updateHoyolabCredentials } from "../database";
 import { HoyolabService } from "../services/hoyolab";
-import { GAME_DISPLAY_NAMES, type HoyolabGameKey } from "../constants";
 import { encryptToken } from "../utils/token-crypto";
 import { logger } from "../core/logger";
-
-/** Default game options for select menu */
-const GAME_SELECT_OPTIONS: Array<{ key: HoyolabGameKey; emoji: string }> = [
-    { key: "genshin", emoji: "✨" },
-    { key: "starRail", emoji: "🚂" },
-    { key: "zenlessZoneZero", emoji: "💤" },
-    { key: "honkai3", emoji: "☄️" },
-    { key: "tearsOfThemis", emoji: "⚖️" },
-    { key: "petitPlanet", emoji: "🪐" }
-];
+import { buildHoyolabGamesSelectRow } from "./hoyolab-select";
 
 /**
  * Handles the modal submission for the Hoyolab token setup command.
@@ -106,19 +90,8 @@ export async function handleHoyolabModal(interaction: ModalSubmitInteraction): P
             interaction.user.username
         );
 
-        // Create Select Menu using centralized constants
-        const select = new StringSelectMenuBuilder()
-            .setCustomId("hoyolab-games-select")
-            .setPlaceholder("Select games to auto-claim")
-            .setMinValues(1)
-            .setMaxValues(GAME_SELECT_OPTIONS.length)
-            .addOptions(
-                GAME_SELECT_OPTIONS.map(({ key, emoji }) =>
-                    new StringSelectMenuOptionBuilder().setLabel(GAME_DISPLAY_NAMES[key]).setValue(key).setEmoji(emoji)
-                )
-            );
-
-        const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select);
+        // Shared menu builder keeps options in sync with /setup-hoyolab-games
+        const row = buildHoyolabGamesSelectRow();
 
         await interaction.editReply({
             content: `✅ Hoyolab token saved for **${nickname}**!${warningMsg}\n⬇️ **Now, please select your games below:**`,

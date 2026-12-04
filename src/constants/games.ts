@@ -3,8 +3,20 @@
  * Used across commands, services, and handlers for consistent display
  */
 
+import type { HoyolabGames } from "../types/common";
+
 /** Game key type for type-safety */
 export type HoyolabGameKey = "genshin" | "starRail" | "honkai3" | "tearsOfThemis" | "zenlessZoneZero" | "petitPlanet";
+
+/** All games are enabled by default; games without a bound account are disabled automatically after the first claim. */
+export const DEFAULT_HOYOLAB_GAMES: HoyolabGames = {
+    genshin: true,
+    starRail: true,
+    honkai3: true,
+    tearsOfThemis: true,
+    zenlessZoneZero: true,
+    petitPlanet: true
+};
 
 /** Full display names for each game */
 export const GAME_DISPLAY_NAMES: Record<HoyolabGameKey, string> = {
@@ -35,6 +47,16 @@ export const GAME_ICONS: Record<HoyolabGameKey, string> = {
     zenlessZoneZero: "📺",
     petitPlanet: "🪐"
 };
+
+/** Game keys and emoji shown in the Hoyolab game selection menu */
+export const GAME_SELECT_OPTIONS: ReadonlyArray<{ key: HoyolabGameKey; emoji: string }> = [
+    { key: "genshin", emoji: "✨" },
+    { key: "starRail", emoji: "🚂" },
+    { key: "zenlessZoneZero", emoji: "💤" },
+    { key: "honkai3", emoji: "☄️" },
+    { key: "tearsOfThemis", emoji: "⚖️" },
+    { key: "petitPlanet", emoji: "🪐" }
+];
 
 /** Color codes for embeds (hex) */
 export const GAME_COLORS: Record<HoyolabGameKey, number> = {

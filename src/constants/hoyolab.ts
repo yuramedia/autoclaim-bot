@@ -81,3 +81,12 @@ export const HOYOLAB_REDEEM_URLS: Record<string, string> = {
 
 /** Salt for Dynamic Secret generation */
 export const HOYOLAB_DS_SALT = "6s25p5ox5y14umn1p61aqyyvbvvl3lrt";
+
+/** API message fragments that mean the account has no character/role for a game. */
+export const HOYOLAB_NO_ACCOUNT_PATTERNS = [
+    "character info not found",
+    "character not found",
+    "no character",
+    "account not found",
+    "role not found"
+] as const;

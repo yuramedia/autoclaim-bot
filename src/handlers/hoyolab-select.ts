@@ -1,8 +1,47 @@
-import { StringSelectMenuInteraction, MessageFlags } from "discord.js";
+import {
+    StringSelectMenuInteraction,
+    MessageFlags,
+    ActionRowBuilder,
+    StringSelectMenuBuilder,
+    StringSelectMenuOptionBuilder
+} from "discord.js";
 import { updateHoyolabGames } from "../database";
-import { getGameDisplayName } from "../constants/games";
+import {
+    DEFAULT_HOYOLAB_GAMES,
+    GAME_DISPLAY_NAMES,
+    GAME_SELECT_OPTIONS,
+    getGameDisplayName,
+    type HoyolabGameKey
+} from "../constants/games";
 import { config } from "../config";
 import { logger } from "../core/logger";
+
+/**
+ * Builds the shared Hoyolab game selection menu.
+ *
+ * @param defaults - Currently enabled games, pre-selected when opening the menu
+ * @returns An action row containing the multi-select menu
+ */
+export function buildHoyolabGamesSelectRow(
+    defaults: Partial<Record<HoyolabGameKey, boolean>> = DEFAULT_HOYOLAB_GAMES
+): ActionRowBuilder<StringSelectMenuBuilder> {
+    const select = new StringSelectMenuBuilder()
+        .setCustomId("hoyolab-games-select")
+        .setPlaceholder("Select games to auto-claim")
+        .setMinValues(1)
+        .setMaxValues(GAME_SELECT_OPTIONS.length)
+        .addOptions(
+            GAME_SELECT_OPTIONS.map(({ key, emoji }) =>
+                new StringSelectMenuOptionBuilder()
+                    .setLabel(GAME_DISPLAY_NAMES[key])
+                    .setValue(key)
+                    .setEmoji(emoji)
+                    .setDefault(defaults[key] === true)
+            )
+        );
+
+    return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select);
+}
 
 /**
  * Handles the game selection interaction for Hoyolab accounts.

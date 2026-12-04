@@ -34,11 +34,12 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
         const tokenInput = new TextInputBuilder()
             .setCustomId("hoyolab-token")
-            .setLabel("Token (ltoken, ltuid, cookie_token...)")
-            .setPlaceholder("ltoken_v2=...; ltuid_v2=...; cookie_token_v2=...; account_id_v2=...;")
+            .setLabel("Cookie / Cookie Editor Netscape export")
+            .setPlaceholder("Paste a cookie string or Netscape export from Cookie Editor")
             .setStyle(TextInputStyle.Paragraph)
             .setRequired(true)
-            .setMinLength(20);
+            .setMinLength(20)
+            .setMaxLength(4000);
 
         const nicknameInput = new TextInputBuilder()
             .setCustomId("hoyolab-nickname")

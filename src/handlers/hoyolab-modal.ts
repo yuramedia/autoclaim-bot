@@ -8,6 +8,7 @@ import { updateHoyolabCredentials } from "../database";
 import { HoyolabService } from "../services/hoyolab";
 import { encryptToken } from "../utils/token-crypto";
 import { logger } from "../core/logger";
+import { normalizeHoyolabCookieInput } from "../utils/hoyolab-cookie";
 import { buildHoyolabGamesSelectRow } from "./hoyolab-select";
 
 /**
@@ -21,15 +22,17 @@ export async function handleHoyolabModal(interaction: ModalSubmitInteraction): P
     try {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        // Sanitize token: remove newlines, carriage returns, and quotes
-        const token = interaction.fields
-            .getTextInputValue("hoyolab-token")
-            .trim()
-            .replace(/[\r\n"]+/g, "");
+        // Accept both a plain cookie header and a Cookie Editor Netscape export.
+        const rawToken = interaction.fields.getTextInputValue("hoyolab-token").trim();
+        const { token } = normalizeHoyolabCookieInput(rawToken);
+
+        // Sanitize token: remove quotes; Netscape input is already normalized
+        // into a single-line cookie string.
+        const normalizedToken = token.replace(/["\r\n]+/g, "");
 
         // Reject tokens containing dangerous characters (MongoDB operators, backslashes)
         const DANGEROUS_CHARS = /[{$\\]/;
-        if (DANGEROUS_CHARS.test(token)) {
+        if (DANGEROUS_CHARS.test(normalizedToken)) {
             await interaction.editReply({
                 content:
                     "❌ Invalid token: contains disallowed characters (`{`, `$`, `\\`). " +
@@ -39,15 +42,15 @@ export async function handleHoyolabModal(interaction: ModalSubmitInteraction): P
         }
 
         // Validate token length bounds
-        if (token.length < 20) {
+        if (normalizedToken.length < 20) {
             await interaction.editReply({
                 content: "❌ Token too short (minimum 20 characters). Please copy the full cookie string."
             });
             return;
         }
-        if (token.length > 2000) {
+        if (normalizedToken.length > 4000) {
             await interaction.editReply({
-                content: "❌ Token too long (maximum 2000 characters). Please copy only the cookie portion."
+                content: "❌ Token too long (maximum 4000 characters). Please copy only the cookie portion."
             });
             return;
         }
@@ -55,9 +58,9 @@ export async function handleHoyolabModal(interaction: ModalSubmitInteraction): P
         const nickname = interaction.fields.getTextInputValue("hoyolab-nickname")?.trim() || "Unknown";
 
         // Validate token quality
-        const hasLToken = token.includes("ltoken") || token.includes("ltoken_v2");
-        const hasCookieToken = token.includes("cookie_token") || token.includes("cookie_token_v2");
-        const hasAccountId = token.includes("account_id") || token.includes("account_id_v2");
+        const hasLToken = normalizedToken.includes("ltoken") || normalizedToken.includes("ltoken_v2");
+        const hasCookieToken = normalizedToken.includes("cookie_token") || normalizedToken.includes("cookie_token_v2");
+        const hasAccountId = normalizedToken.includes("account_id") || normalizedToken.includes("account_id_v2");
 
         let warningMsg = "";
         if (!hasLToken) {
@@ -70,7 +73,7 @@ export async function handleHoyolabModal(interaction: ModalSubmitInteraction): P
         }
 
         // Validate token
-        const service = new HoyolabService(token);
+        const service = new HoyolabService(normalizedToken);
         const validation = await service.validateToken();
 
         if (!validation.valid) {
@@ -84,7 +87,7 @@ export async function handleHoyolabModal(interaction: ModalSubmitInteraction): P
         await updateHoyolabCredentials(
             interaction.user.id,
             {
-                token: encryptToken(token),
+                token: encryptToken(normalizedToken),
                 accountName: nickname
             },
             interaction.user.username

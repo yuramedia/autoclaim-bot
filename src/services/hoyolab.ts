@@ -77,7 +77,9 @@ export class HoyolabService {
             if (game.claimInBody) {
                 body = { act_id: game.actId };
                 const accounts = await this.getGameAccounts(gameKey);
-                const account = accounts[0];
+                // HoYoLAB marks the account actually bound to the cookie with
+                // is_chosen; never blindly claim on the first returned role.
+                const account = accounts.find(role => role.is_chosen) ?? accounts[0];
                 if (account) {
                     body.region = account.region;
                     body.uid = account.game_uid;

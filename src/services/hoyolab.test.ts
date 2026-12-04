@@ -192,6 +192,46 @@ describe("HoyolabService.claimGame", () => {
         const cfg = http.lastConfig as { headers: Record<string, string> };
         expect(cfg.headers["x-rpc-signgame"]).toBe("hyg");
     });
+
+    test("Petit Planet claims on the is_chosen account even when it is not first", async () => {
+        http.postResponse = { data: { retcode: 0, message: "OK" } };
+        http.getResponse = {
+            data: {
+                retcode: 0,
+                data: {
+                    list: [
+                        {
+                            game_biz: "hyg_global",
+                            region: "prod_official_asia",
+                            game_uid: "111",
+                            nickname: "Other",
+                            level: 10,
+                            region_name: "Asia",
+                            is_official: true
+                        },
+                        {
+                            game_biz: "hyg_global",
+                            region: "prod_official_eu",
+                            game_uid: "222",
+                            nickname: "Chosen",
+                            level: 20,
+                            region_name: "Europe",
+                            is_official: true,
+                            is_chosen: true
+                        }
+                    ]
+                }
+            }
+        };
+
+        const result = await service.claimGame("petitPlanet");
+        expect(result.success).toBe(true);
+        expect(http.lastBody).toMatchObject({
+            act_id: "e202611201450041",
+            region: "prod_official_eu",
+            uid: "222"
+        });
+    });
 });
 
 // ── HoyolabService.claimAll ───────────────────────────────────────────────────

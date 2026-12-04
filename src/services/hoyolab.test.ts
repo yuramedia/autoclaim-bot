@@ -25,6 +25,8 @@ const http = {
     getResponse: { data: { retcode: 0 } } as FakeResponse,
     // Set to a string to make the next HTTP call throw with that message.
     shouldThrow: false as boolean | string,
+    // Simulate a role-lookup failure without affecting the check-in POST.
+    getShouldThrow: false as boolean | string,
     // Recorded requests for assertions on endpoints, bodies and headers.
     lastPostUrl: "",
     lastGetUrl: "",
@@ -49,8 +51,9 @@ mock.module("axios", () => ({
             get: async (url: string, cfg?: unknown) => {
                 http.lastGetUrl = url;
                 http.lastConfig = cfg;
-                if (http.shouldThrow) {
-                    throw new Error(typeof http.shouldThrow === "string" ? http.shouldThrow : "Network error");
+                const failure = http.getShouldThrow || http.shouldThrow;
+                if (failure) {
+                    throw new Error(typeof failure === "string" ? failure : "Network error");
                 }
                 return http.getResponse;
             }
@@ -117,6 +120,7 @@ describe("HoyolabService.claimGame", () => {
 
     beforeEach(() => {
         http.shouldThrow = false;
+        http.getShouldThrow = false;
         http.lastPostUrl = "";
         http.lastGetUrl = "";
         http.lastBody = null;
@@ -275,6 +279,14 @@ describe("HoyolabService.claimGame", () => {
         expect(result.noAccount).toBe(true);
         expect(http.lastPostUrl).toBe("");
     });
+
+    test("does not flag a transient role-lookup failure as no-account", async () => {
+        http.getShouldThrow = "Role API temporarily unavailable";
+        const result = await service.claimGame("petitPlanet");
+        expect(result.success).toBe(true);
+        expect(result.noAccount).toBeUndefined();
+        expect(http.lastBody).toMatchObject({ act_id: "e202611201450041" });
+    });
 });
 
 // ── HoyolabService.claimAll ───────────────────────────────────────────────────
@@ -284,6 +296,7 @@ describe("HoyolabService.claimAll", () => {
 
     beforeEach(() => {
         http.shouldThrow = false;
+        http.getShouldThrow = false;
         http.lastPostUrl = "";
         http.lastGetUrl = "";
         http.lastBody = null;

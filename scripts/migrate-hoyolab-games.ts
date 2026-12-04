@@ -1,11 +1,11 @@
 /**
- * One-off migration: enable all six HoYoLAB games for existing users.
+ * One-off migration: fill only the missing HoYoLAB game flags for existing users.
  *
  * Mongoose applies schema defaults when a document is hydrated, but the bot
  * reads claims/settings via `.lean()` where missing fields stay missing. This
- * script writes every game key explicitly so legacy documents behave like new
- * ones. Games without a bound character/role are disabled automatically on the
- * next claim — no opt-in is lost permanently.
+ * script adds explicit `true` values only for keys that are absent, preserving
+ * games a user deliberately turned off. Games without a bound character/role
+ * are disabled automatically on the next claim.
  *
  * Usage: bun run migrate:hoyolab-games
  */
@@ -14,16 +14,33 @@ import { connectDatabase, disconnectDatabase, User } from "../src/database";
 import { DEFAULT_HOYOLAB_GAMES } from "../src/constants/games";
 import { logger } from "../src/core/logger";
 
-async function migrate(): Promise<void> {
+/**
+ * Builds the aggregation pipeline that fills missing game keys while keeping
+ * existing values (including explicit `false` opt-outs) untouched.
+ *
+ * @returns A MongoDB update pipeline
+ */
+export function buildHoyolabGamesFallbackPipeline(): Array<Record<string, unknown>> {
+    return [
+        {
+            $set: {
+                "hoyolab.games": {
+                    $mergeObjects: [DEFAULT_HOYOLAB_GAMES, { $ifNull: ["$hoyolab.games", {}] }]
+                }
+            }
+        }
+    ];
+}
+
+/** Runs the migration using the bot's existing MongoDB configuration. */
+export async function migrate(): Promise<void> {
     await connectDatabase();
 
     try {
-        const $set: Record<string, boolean> = {};
-        for (const [game, enabled] of Object.entries(DEFAULT_HOYOLAB_GAMES)) {
-            $set[`hoyolab.games.${game}`] = enabled;
-        }
-
-        const result = await User.updateMany({ "hoyolab.token": { $exists: true, $ne: "" } }, { $set });
+        const result = await User.updateMany(
+            { "hoyolab.token": { $exists: true, $ne: "" } },
+            buildHoyolabGamesFallbackPipeline()
+        );
 
         logger.info(
             `✅ HoYoLAB games migration: matched ${result.matchedCount}, updated ${result.modifiedCount} user(s).`
@@ -33,4 +50,6 @@ async function migrate(): Promise<void> {
     }
 }
 
-await migrate();
+if (import.meta.main) {
+    await migrate();
+}

@@ -94,8 +94,16 @@ export class HoyolabService {
             let body: Record<string, string> | null = null;
             if (game.claimInBody) {
                 body = { act_id: game.actId };
-                const accounts = await this.getGameAccounts(gameKey);
-                if (accounts.length === 0) {
+                let accounts: GameAccount[] = [];
+                let lookupFailed = false;
+                try {
+                    accounts = await this.fetchGameAccounts(gameKey);
+                } catch {
+                    // A transient lookup failure is NOT proof of a missing
+                    // account — never disable the game in that case.
+                    lookupFailed = true;
+                }
+                if (!lookupFailed && accounts.length === 0) {
                     return {
                         success: false,
                         game: game.name,
@@ -218,22 +226,32 @@ export class HoyolabService {
     }
 
     /**
-     * Get all game accounts for a specific game
+     * Fetch game accounts, throwing on API/transport failure so callers can
+     * distinguish "no roles" from "lookup failed".
      * @param gameKey - Game identifier
-     * @returns Array of game accounts
+     * @returns Array of game accounts (empty when the account genuinely has none)
      */
-    async getGameAccounts(gameKey: string): Promise<GameAccount[]> {
+    private async fetchGameAccounts(gameKey: string): Promise<GameAccount[]> {
         const game = HOYOLAB_GAMES[gameKey];
         if (!game) return [];
 
-        try {
-            const url = `https://api-os-takumi.mihoyo.com/binding/api/getUserGameRolesByCookie?game_biz=${game.bizName}`;
-            const response = await this.client.get(url);
+        const url = `https://api-os-takumi.mihoyo.com/binding/api/getUserGameRolesByCookie?game_biz=${game.bizName}`;
+        const response = await this.client.get(url);
 
-            if (response.data.retcode === 0 && response.data.data?.list) {
-                return response.data.data.list;
-            }
-            return [];
+        if (response.data.retcode !== 0) {
+            throw new Error(response.data.message || `Failed to fetch accounts for ${gameKey}`);
+        }
+        return response.data.data?.list ?? [];
+    }
+
+    /**
+     * Get all game accounts for a specific game, tolerating lookup failures.
+     * @param gameKey - Game identifier
+     * @returns Array of game accounts, or an empty array on failure
+     */
+    async getGameAccounts(gameKey: string): Promise<GameAccount[]> {
+        try {
+            return await this.fetchGameAccounts(gameKey);
         } catch (error) {
             logger.error({ msg: `Error fetching accounts for ${gameKey}`, err: error });
             return [];

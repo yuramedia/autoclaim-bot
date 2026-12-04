@@ -28,7 +28,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                 {
                     name: "🔧 Setup Commands",
                     value: [
-                        "`/setup-hoyolab` - Setup Hoyolab token",
+                        "`/setup-hoyolab` - Setup Hoyolab cookie or Cookie Editor export",
                         "`/setup-endfield` - Setup SKPORT/Endfield token"
                     ].join("\n"),
                     inline: false
@@ -99,7 +99,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                         "1. Open https://www.hoyolab.com and log in",
                         "2. Press F12 → **Application** → **Cookies**",
                         "3. Click `.hoyolab.com`",
-                        "4. Copy values from the following cookies:",
+                        "4. Copy values manually, or use a Cookie Editor extension to export Netscape format:",
                         "",
                         "**Required cookies:**",
                         "• `ltoken_v2` - Primary authentication token",
@@ -110,7 +110,8 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                         "",
                         "Format: `ltoken_v2=xxx; ltuid_v2=xxx; cookie_token_v2=xxx`",
                         "",
-                        "⚠️ *HttpOnly cookie, must be copied manually from the Application tab*"
+                        "✅ *Cookie Editor: export as Netscape HTTP Cookie File, then paste the whole export.*",
+                        "✅ *Netscape export auto-detected; only HoYoLAB cookies are kept.*"
                     ].join("\n"),
                     inline: false
                 },

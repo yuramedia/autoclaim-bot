@@ -51,8 +51,7 @@ export const HOYOLAB_GAMES: Record<string, GameConfig> = {
         extraHeaders: {
             "x-rpc-signgame": "hyg"
         },
-        claimInBody: true,
-        redeemMode: "risk"
+        claimInBody: true
     }
 } as const;
 
@@ -74,9 +73,8 @@ export const HOYOLAB_REDEEM_URLS: Record<string, string> = {
     genshin: "https://sg-hk4e-api.hoyolab.com",
     starRail: "https://sg-hkrpg-api.hoyolab.com",
     zenlessZoneZero: "https://public-operation-nap.hoyoverse.com",
-    // Verified from https://planet.hoyoverse.com/en-us/redeem — the CDKEY widget
-    // maps hyg_global to this API host (cdkey bundle: CDKEY_API_CONFIG).
-    petitPlanet: "https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api"
+    // Petit Planet uses the same Hyl redemption flow as other HoYo games.
+    petitPlanet: "https://hyg-sdk-os.hoyoverse.com"
 } as const;
 
 /** Salt for Dynamic Secret generation */

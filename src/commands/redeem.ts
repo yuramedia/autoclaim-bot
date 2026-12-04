@@ -29,7 +29,8 @@ export const data = new SlashCommandBuilder()
                     .addChoices(
                         { name: "Genshin Impact", value: "genshin" },
                         { name: "Honkai: Star Rail", value: "starRail" },
-                        { name: "Zenless Zone Zero", value: "zenlessZoneZero" }
+                        { name: "Zenless Zone Zero", value: "zenlessZoneZero" },
+                        { name: "Petit Planet", value: "petitPlanet" }
                     )
             )
             .addStringOption(option => option.setName("code").setDescription("The redemption code").setRequired(true))

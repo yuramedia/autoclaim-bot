@@ -3,10 +3,16 @@
  * Handles daily check-in and code redemption for HoYoverse games
  */
 
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import axios, { type AxiosInstance } from "axios";
 import type { ClaimResult, GameAccount, TokenValidation, RedeemResult } from "../types";
-import { HOYOLAB_GAMES, HOYOLAB_HEADERS, HOYOLAB_REDEEM_URLS, HOYOLAB_DS_SALT } from "../constants";
+import {
+    HOYOLAB_GAMES,
+    HOYOLAB_HEADERS,
+    HOYOLAB_REDEEM_URLS,
+    HOYOLAB_DS_SALT,
+    HOYOLAB_NO_ACCOUNT_PATTERNS
+} from "../constants";
 import { logger } from "../core/logger";
 import { withRetry } from "../utils/http";
 
@@ -47,12 +53,24 @@ export class HoyolabService {
         return `${t},${r},${h}`;
     }
 
+    /** Returns true when the API says this account has no character/role for the game. */
+    private hasNoAccount(message: string): boolean {
+        const normalized = message.toLowerCase();
+        return HOYOLAB_NO_ACCOUNT_PATTERNS.some(pattern => normalized.includes(pattern));
+    }
+
     /**
      * Claim daily reward for a specific game
      * @param gameKey - Game identifier (genshin, starRail, etc.)
-     * @returns Claim result with success status and message
+     * @returns Claim result with success status, message and stable game key
      */
     async claimGame(gameKey: string): Promise<ClaimResult> {
+        const result = await this.claimGameInternal(gameKey);
+        return { ...result, gameKey };
+    }
+
+    /** Internal claim implementation; the public wrapper attaches `gameKey`. */
+    private async claimGameInternal(gameKey: string): Promise<ClaimResult> {
         const game = HOYOLAB_GAMES[gameKey];
         if (!game) {
             return {
@@ -70,8 +88,40 @@ export class HoyolabService {
                 Object.assign(headers, game.extraHeaders);
             }
 
+            // Newer check-in pages (Petit Planet) send act_id plus the selected
+            // role in the POST body. The query string is kept for all games as
+            // a compatibility fallback.
+            let body: Record<string, string> | null = null;
+            if (game.claimInBody) {
+                body = { act_id: game.actId };
+                let accounts: GameAccount[] = [];
+                let lookupFailed = false;
+                try {
+                    accounts = await this.fetchGameAccounts(gameKey);
+                } catch {
+                    // A transient lookup failure is NOT proof of a missing
+                    // account — never disable the game in that case.
+                    lookupFailed = true;
+                }
+                if (!lookupFailed && accounts.length === 0) {
+                    return {
+                        success: false,
+                        game: game.name,
+                        message: "Character info not found",
+                        noAccount: true
+                    };
+                }
+                // HoYoLAB marks the account actually bound to the cookie with
+                // is_chosen; never blindly claim on the first returned role.
+                const account = accounts.find(role => role.is_chosen) ?? accounts[0];
+                if (account) {
+                    body.region = account.region;
+                    body.uid = account.game_uid;
+                }
+            }
+
             // Retry transient network failures with exponential backoff
-            const response = await withRetry(() => this.client.post(url, null, { headers }), { retries: 2 });
+            const response = await withRetry(() => this.client.post(url, body, { headers }), { retries: 2 });
             const data = response.data;
 
             if (data.retcode === 0 || data.message === "OK") {
@@ -101,10 +151,12 @@ export class HoyolabService {
                 };
             }
 
+            const message = data.message || "Unknown error";
             return {
                 success: false,
                 game: game.name,
-                message: data.message || "Unknown error"
+                message,
+                noAccount: this.hasNoAccount(message)
             };
         } catch (error: unknown) {
             const err = error as { message?: string };
@@ -174,22 +226,32 @@ export class HoyolabService {
     }
 
     /**
-     * Get all game accounts for a specific game
+     * Fetch game accounts, throwing on API/transport failure so callers can
+     * distinguish "no roles" from "lookup failed".
      * @param gameKey - Game identifier
-     * @returns Array of game accounts
+     * @returns Array of game accounts (empty when the account genuinely has none)
      */
-    async getGameAccounts(gameKey: string): Promise<GameAccount[]> {
+    private async fetchGameAccounts(gameKey: string): Promise<GameAccount[]> {
         const game = HOYOLAB_GAMES[gameKey];
         if (!game) return [];
 
-        try {
-            const url = `https://api-os-takumi.mihoyo.com/binding/api/getUserGameRolesByCookie?game_biz=${game.bizName}`;
-            const response = await this.client.get(url);
+        const url = `https://api-os-takumi.mihoyo.com/binding/api/getUserGameRolesByCookie?game_biz=${game.bizName}`;
+        const response = await this.client.get(url);
 
-            if (response.data.retcode === 0 && response.data.data?.list) {
-                return response.data.data.list;
-            }
-            return [];
+        if (response.data.retcode !== 0) {
+            throw new Error(response.data.message || `Failed to fetch accounts for ${gameKey}`);
+        }
+        return response.data.data?.list ?? [];
+    }
+
+    /**
+     * Get all game accounts for a specific game, tolerating lookup failures.
+     * @param gameKey - Game identifier
+     * @returns Array of game accounts, or an empty array on failure
+     */
+    async getGameAccounts(gameKey: string): Promise<GameAccount[]> {
+        try {
+            return await this.fetchGameAccounts(gameKey);
         } catch (error) {
             logger.error({ msg: `Error fetching accounts for ${gameKey}`, err: error });
             return [];
@@ -214,7 +276,7 @@ export class HoyolabService {
             };
         }
 
-        // Determine base URL based on game
+        const mode = game.redeemMode ?? "hyl";
         const baseUrl = HOYOLAB_REDEEM_URLS[gameKey] || "https://sg-hk4e-api.hoyolab.com";
 
         const params = new URLSearchParams({
@@ -225,34 +287,69 @@ export class HoyolabService {
             game_biz: game.bizName
         });
 
-        const url = `${baseUrl}/common/apicdkey/api/webExchangeCdkeyHyl?${params.toString()}`;
+        // Site-verified flow for Petit Planet: the CDKEY widget posts to
+        // /webExchangeCdkeyRisk with platform + a browser device UUID. Games
+        // using the legacy Hyl endpoint keep their existing DS-authenticated GET.
+        if (mode === "risk") {
+            params.set("platform", "4");
+            params.set("device_uuid", randomUUID());
+        }
+        if (mode === "standard") {
+            params.set("t", String(Date.now()));
+        }
+
+        const path =
+            mode === "hyl"
+                ? "/common/apicdkey/api/webExchangeCdkeyHyl"
+                : mode === "risk"
+                  ? "/webExchangeCdkeyRisk"
+                  : "/webExchangeCdkey";
+        const url = `${baseUrl}${path}?${params.toString()}`;
+        const origin = mode === "hyl" ? "https://act.hoyolab.com" : "https://planet.hoyoverse.com";
 
         try {
-            logger.debug({ uid: account.game_uid, game: gameKey }, "[Redeem] Attempting to redeem");
+            logger.debug({ uid: account.game_uid, game: gameKey, mode }, "[Redeem] Attempting to redeem");
             logger.debug({ uid: account.game_uid, game: gameKey, region: account.region }, "[Redeem] Request params");
 
-            const headers = {
-                "x-rpc-app_version": "1.5.0",
-                "x-rpc-client_type": "5",
-                "x-rpc-language": "en-us",
-                DS: this.generateDS(),
+            const headers: Record<string, string> = {
                 Cookie: this.token,
                 "User-Agent":
                     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                Origin: "https://act.hoyolab.com",
-                Referer: "https://act.hoyolab.com/"
+                Origin: origin,
+                Referer: `${origin}/`
             };
 
-            const response = await this.client.get(url, { headers });
+            if (mode === "hyl") {
+                headers["x-rpc-app_version"] = "1.5.0";
+                headers["x-rpc-client_type"] = "5";
+                headers["x-rpc-language"] = "en-us";
+                headers["DS"] = this.generateDS();
+            } else {
+                headers["x-rpc-language"] = "en";
+            }
+
+            const response =
+                mode === "risk"
+                    ? await this.client.post(url, null, { headers })
+                    : await this.client.get(url, { headers });
             const data = response.data;
 
             logger.debug({ code, retcode: data.retcode, message: data.message }, "[Redeem] Response");
 
-            if (data.retcode === 0) {
-                return { success: true, message: "Redeemed successfully" };
+            // Risk-controlled games may demand a CAPTCHA the bot cannot solve.
+            if (data.data?.gee_test_param?.should_pop_verify) {
+                return {
+                    success: false,
+                    message:
+                        "Risk verification required — please redeem manually at https://planet.hoyoverse.com/en-us/redeem"
+                };
             }
 
-            return { success: false, message: data.message };
+            if (data.retcode === 0) {
+                return { success: true, message: data.data?.msg || "Redeemed successfully" };
+            }
+
+            return { success: false, message: data.message || "Redemption failed" };
         } catch (error: unknown) {
             const err = error as { message?: string };
             return { success: false, message: err.message || "Request failed" };

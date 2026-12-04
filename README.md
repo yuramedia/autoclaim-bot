@@ -2,7 +2,7 @@
 
 Bot Discord untuk auto-claim daily rewards dan notifikasi feed:
 
-- **Hoyolab**: Genshin Impact, Honkai Star Rail, Honkai Impact 3rd, Tears of Themis, Zenless Zone Zero
+- **Hoyolab**: Genshin Impact, Honkai Star Rail, Honkai Impact 3rd, Tears of Themis, Zenless Zone Zero, Petit Planet
 - **SKPORT/Endfield**: Arknights: Endfield
 - **Crunchyroll**: episode terbaru, rilis, lineup, dan subtitle (butuh `CR_ETP_RT`)
 - **Feed lain**: U2 BDMV dan YouTube
@@ -39,14 +39,25 @@ Bot Discord untuk auto-claim daily rewards dan notifikasi feed:
     bun start
     ```
 
+### User yang sudah terdaftar sebelum Petit Planet
+
+Tidak perlu token baru. Semua 6 game (termasuk Petit Planet) kini aktif secara default. Jika sebuah game tidak punya character/akun yang terikat, bot akan menonaktifkannya otomatis setelah percobaan pertama agar tidak gagal setiap hari — user bisa mengaktifkannya lagi lewat `/setup-hoyolab-games`. Untuk menyamakan bentuk dokumen di database, owner bot bisa menjalankan migrasi opsional:
+
+```bash
+bun run migrate:hoyolab-games
+```
+
+Script ini menulis keenam flag game ke `true` untuk user yang sudah punya token; penonaktifan game tanpa akun tetap dilakukan otomatis saat claim.
+
 ## Commands
 
 ### 🔧 Setup
 
-| Command           | Description                         |
-| ----------------- | ----------------------------------- |
-| `/setup-hoyolab`  | Simpan token Hoyolab dan pilih game |
-| `/setup-endfield` | Simpan token SKPORT/Endfield        |
+| Command                | Description                                    |
+| ---------------------- | ---------------------------------------------- |
+| `/setup-hoyolab`       | Simpan token Hoyolab dan pilih game            |
+| `/setup-hoyolab-games` | Ubah daftar game Hoyolab tanpa mengulang token |
+| `/setup-endfield`      | Simpan token SKPORT/Endfield                   |
 
 ### 🎮 Claim & Redeem
 
@@ -129,6 +140,8 @@ Bot Discord untuk auto-claim daily rewards dan notifikasi feed:
     - `account_id_v2` (atau `account_id`)
 5. Gabungkan formatnya:
    `ltoken_v2=...; ltuid_v2=...; cookie_token_v2=...; account_id_v2=...;`
+
+Catatan **Petit Planet**: memakai cookie HoYoLAB yang sama. Pilih `Petit Planet` di `/setup-hoyolab` (maksimal 6 game). Reward login harian diklaim lewat check-in HoYoLAB; kode redeem ditukar lewat halaman [Petit Planet Redeem](https://planet.hoyoverse.com/en-us/redeem). Jika server meminta verifikasi risiko/CAPTCHA, bot akan mengembalikan pesan agar kode ditukar manual di halaman tersebut.
 
 ### Endfield/SKPORT Token
 

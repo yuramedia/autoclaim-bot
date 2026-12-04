@@ -13,11 +13,20 @@ import {
     GAME_SHORT_NAMES,
     GAME_ICONS,
     GAME_COLORS,
+    GAME_SELECT_OPTIONS,
+    DEFAULT_HOYOLAB_GAMES,
     ENDFIELD,
     type HoyolabGameKey
 } from "./games";
 
-const ALL_GAME_KEYS: HoyolabGameKey[] = ["genshin", "starRail", "honkai3", "tearsOfThemis", "zenlessZoneZero"];
+const ALL_GAME_KEYS: HoyolabGameKey[] = [
+    "genshin",
+    "starRail",
+    "honkai3",
+    "tearsOfThemis",
+    "zenlessZoneZero",
+    "petitPlanet"
+];
 
 // ── getGameDisplayName ────────────────────────────────────────────────────────
 
@@ -28,6 +37,7 @@ describe("getGameDisplayName", () => {
         expect(getGameDisplayName("honkai3")).toBe("Honkai Impact 3rd");
         expect(getGameDisplayName("tearsOfThemis")).toBe("Tears of Themis");
         expect(getGameDisplayName("zenlessZoneZero")).toBe("Zenless Zone Zero");
+        expect(getGameDisplayName("petitPlanet")).toBe("Petit Planet");
     });
 
     test("falls back to the key itself for an unrecognised game", () => {
@@ -50,6 +60,7 @@ describe("getGameIcon", () => {
         expect(getGameIcon("honkai3")).toBe("⚡");
         expect(getGameIcon("tearsOfThemis")).toBe("⚖️");
         expect(getGameIcon("zenlessZoneZero")).toBe("📺");
+        expect(getGameIcon("petitPlanet")).toBe("🪐");
     });
 
     test("returns the default 🎮 for an unrecognised game", () => {
@@ -74,8 +85,8 @@ describe("GAME_DISPLAY_NAMES", () => {
         }
     });
 
-    test("covers exactly the five expected games (no extra keys)", () => {
-        expect(Object.keys(GAME_DISPLAY_NAMES)).toHaveLength(5);
+    test("covers exactly the six expected games (no extra keys)", () => {
+        expect(Object.keys(GAME_DISPLAY_NAMES)).toHaveLength(6);
     });
 });
 
@@ -101,6 +112,7 @@ describe("GAME_SHORT_NAMES", () => {
         expect(GAME_SHORT_NAMES.honkai3).toBe("HI3");
         expect(GAME_SHORT_NAMES.tearsOfThemis).toBe("ToT");
         expect(GAME_SHORT_NAMES.zenlessZoneZero).toBe("ZZZ");
+        expect(GAME_SHORT_NAMES.petitPlanet).toBe("PP");
     });
 });
 
@@ -122,6 +134,33 @@ describe("GAME_ICONS", () => {
 });
 
 // ── GAME_COLORS ───────────────────────────────────────────────────────────────
+
+describe("DEFAULT_HOYOLAB_GAMES", () => {
+    test("enables all six games", () => {
+        expect(DEFAULT_HOYOLAB_GAMES).toEqual({
+            genshin: true,
+            starRail: true,
+            honkai3: true,
+            tearsOfThemis: true,
+            zenlessZoneZero: true,
+            petitPlanet: true
+        });
+    });
+});
+
+describe("GAME_SELECT_OPTIONS", () => {
+    test("has one option for every game key", () => {
+        expect(GAME_SELECT_OPTIONS).toHaveLength(6);
+        const optionKeys = GAME_SELECT_OPTIONS.map(option => option.key).toSorted();
+        expect(optionKeys).toEqual([...ALL_GAME_KEYS].toSorted());
+    });
+
+    test("includes Petit Planet as a selectable option", () => {
+        const planet = GAME_SELECT_OPTIONS.find(option => option.key === "petitPlanet");
+        expect(planet).toBeDefined();
+        expect(planet?.emoji).toBe("🪐");
+    });
+});
 
 describe("GAME_COLORS", () => {
     test("has a color for every supported game key", () => {

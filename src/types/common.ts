@@ -27,4 +27,5 @@ export interface HoyolabGames {
     honkai3: boolean;
     tearsOfThemis: boolean;
     zenlessZoneZero: boolean;
+    petitPlanet: boolean;
 }

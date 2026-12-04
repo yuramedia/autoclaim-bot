@@ -7,9 +7,22 @@
  */
 
 import { describe, test, expect } from "bun:test";
-import { HOYOLAB_GAMES, HOYOLAB_HEADERS, HOYOLAB_REDEEM_URLS, HOYOLAB_DS_SALT } from "./hoyolab";
+import {
+    HOYOLAB_GAMES,
+    HOYOLAB_HEADERS,
+    HOYOLAB_REDEEM_URLS,
+    HOYOLAB_DS_SALT,
+    HOYOLAB_NO_ACCOUNT_PATTERNS
+} from "./hoyolab";
 
-const SUPPORTED_GAME_KEYS = ["genshin", "starRail", "honkai3", "tearsOfThemis", "zenlessZoneZero"] as const;
+const SUPPORTED_GAME_KEYS = [
+    "genshin",
+    "starRail",
+    "honkai3",
+    "tearsOfThemis",
+    "zenlessZoneZero",
+    "petitPlanet"
+] as const;
 
 // ── HOYOLAB_GAMES ─────────────────────────────────────────────────────────────
 
@@ -20,8 +33,8 @@ describe("HOYOLAB_GAMES", () => {
         }
     });
 
-    test("covers exactly the five supported games (no extra or missing keys)", () => {
-        expect(Object.keys(HOYOLAB_GAMES)).toHaveLength(5);
+    test("covers exactly the six supported games (no extra or missing keys)", () => {
+        expect(Object.keys(HOYOLAB_GAMES)).toHaveLength(6);
     });
 
     test("every game has a non-empty display name", () => {
@@ -69,13 +82,24 @@ describe("HOYOLAB_GAMES", () => {
         expect(zzz?.extraHeaders?.["x-rpc-signgame"]).toBe("zzz");
     });
 
-    test("games other than ZZZ do not have extraHeaders (or they are empty)", () => {
+    test("games other than ZZZ and Petit Planet do not have extraHeaders (or they are empty)", () => {
         const keysWithout = ["genshin", "starRail", "honkai3", "tearsOfThemis"] as const;
         for (const key of keysWithout) {
             const cfg = HOYOLAB_GAMES[key];
             const hasExtra = cfg?.extraHeaders !== undefined && Object.keys(cfg.extraHeaders).length > 0;
             expect(hasExtra, `${key} should not have extra headers`).toBe(false);
         }
+    });
+
+    test("Petit Planet uses the verified act_id, biz and sign endpoint", () => {
+        const planet = HOYOLAB_GAMES["petitPlanet"];
+        expect(planet?.name).toBe("Petit Planet");
+        expect(planet?.actId).toBe("e202611201450041");
+        expect(planet?.bizName).toBe("hyg_global");
+        expect(planet?.url).toBe("https://sg-act-public-api.hoyolab.com/event/luna/hyg/os/sign");
+        expect(planet?.extraHeaders?.["x-rpc-signgame"]).toBe("hyg");
+        expect(planet?.claimInBody).toBe(true);
+        expect(planet?.redeemMode).toBe("risk");
     });
 });
 
@@ -123,6 +147,10 @@ describe("HOYOLAB_REDEEM_URLS", () => {
         expect(HOYOLAB_REDEEM_URLS["zenlessZoneZero"]).toBeDefined();
     });
 
+    test("has the verified Petit Planet redemption API base URL", () => {
+        expect(HOYOLAB_REDEEM_URLS["petitPlanet"]).toBe("https://hyg-sdk-os.hoyoverse.com/common/apicdkey/api");
+    });
+
     test("all URLs use HTTPS", () => {
         for (const [key, url] of Object.entries(HOYOLAB_REDEEM_URLS)) {
             expect(url, `${key} must use HTTPS`).toMatch(/^https:\/\//);
@@ -151,5 +179,14 @@ describe("HOYOLAB_DS_SALT", () => {
     test("is at least 16 characters long", () => {
         // The current salt is 32 chars; guard against accidental truncation.
         expect(HOYOLAB_DS_SALT.length).toBeGreaterThanOrEqual(16);
+    });
+});
+
+// ── HOYOLAB_NO_ACCOUNT_PATTERNS ────────────────────────────────────────────────
+
+describe("HOYOLAB_NO_ACCOUNT_PATTERNS", () => {
+    test("recognises the 'Character info not found' API message", () => {
+        const message = "Character info not found";
+        expect(HOYOLAB_NO_ACCOUNT_PATTERNS.some(pattern => message.toLowerCase().includes(pattern))).toBe(true);
     });
 });

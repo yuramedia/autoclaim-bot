@@ -5,7 +5,7 @@
 
 import { SlashCommandBuilder, type ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from "discord.js";
 import { User, getUserRecentClaimHistory } from "../database";
-import { GAME_DISPLAY_NAMES } from "../constants";
+import { DEFAULT_HOYOLAB_GAMES, GAME_DISPLAY_NAMES } from "../constants";
 import { formatUtc8DateTime, discordTimestamp } from "../utils/time";
 import { logger } from "../core/logger";
 
@@ -47,12 +47,12 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
         // Hoyolab status
         if (user.hoyolab?.token) {
-            const enabledGames = user.hoyolab.games
-                ? Object.entries(user.hoyolab.games)
-                      .filter(([, enabled]) => enabled)
-                      .map(([key]) => GAME_DISPLAY_NAMES[key as keyof typeof GAME_DISPLAY_NAMES] || key)
-                      .join(", ") || "None"
-                : "None";
+            const games = { ...DEFAULT_HOYOLAB_GAMES, ...user.hoyolab.games };
+            const enabledGames =
+                Object.entries(games)
+                    .filter(([, enabled]) => enabled)
+                    .map(([key]) => GAME_DISPLAY_NAMES[key as keyof typeof GAME_DISPLAY_NAMES] || key)
+                    .join(", ") || "None";
 
             const lastClaim = user.hoyolab.lastClaim ? discordTimestamp(user.hoyolab.lastClaim, "R") : "Never";
 

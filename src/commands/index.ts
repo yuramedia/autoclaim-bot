@@ -1,4 +1,5 @@
 import * as setupHoyolab from "./setup-hoyolab";
+import * as setupHoyolabGames from "./setup-hoyolab-games";
 import * as setupEndfield from "./setup-endfield";
 import * as claim from "./claim";
 import * as status from "./status";
@@ -26,6 +27,7 @@ import * as youtube from "./youtube";
  */
 export const commands = [
     setupHoyolab,
+    setupHoyolabGames,
     setupEndfield,
     claim,
     status,

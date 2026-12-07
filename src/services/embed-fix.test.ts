@@ -197,9 +197,17 @@ describe("Embed Fix Service", () => {
         });
 
         it("normalises legacy Instagram proxies and does not double-prefix oginstagram URLs", () => {
-            const legacy = findPlatform("https://eeinstagram.com/p/Cxyz123/")!;
-            expect(applyFix("https://eeinstagram.com/p/Cxyz123/", legacy)).toBe(
-                "https://www.oginstagram.com/p/Cxyz123/"
+            const ee = findPlatform("https://eeinstagram.com/p/Cxyz123/")!;
+            expect(applyFix("https://eeinstagram.com/p/Cxyz123/", ee)).toBe("https://www.oginstagram.com/p/Cxyz123/");
+
+            const dd = findPlatform("https://ddinstagram.com/reel/Cxyz123/")!;
+            expect(applyFix("https://ddinstagram.com/reel/Cxyz123/", dd)).toBe(
+                "https://www.oginstagram.com/reel/Cxyz123/"
+            );
+
+            const apex = findPlatform("https://oginstagram.com/p/DgpG2ZBkf9Z/")!;
+            expect(applyFix("https://oginstagram.com/p/DgpG2ZBkf9Z/", apex)).toBe(
+                "https://www.oginstagram.com/p/DgpG2ZBkf9Z/"
             );
 
             const og = findPlatform("https://www.oginstagram.com/p/DgpG2ZBkf9Z/")!;

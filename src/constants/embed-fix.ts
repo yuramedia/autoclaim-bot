@@ -69,7 +69,8 @@ export const PLATFORMS: PlatformConfig[] = [
             {
                 oldDomain: /https?:\/\/(?:[a-z0-9-]+\.)*(?:eeinstagram|ddinstagram)\.com/i,
                 newDomain: "https://www.oginstagram.com"
-            }
+            },
+            { oldDomain: /https?:\/\/oginstagram\.com/i, newDomain: "https://www.oginstagram.com" }
         ]
     },
     {

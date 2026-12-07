@@ -82,6 +82,7 @@ describe("Embed Fix Service", () => {
             expect(findPlatform("https://www.instagram.com/tv/Cxyz123/")?.id).toBe(PlatformId.INSTAGRAM);
             expect(findPlatform("https://www.instagram.com/share/r/Cxyz123/")?.id).toBe(PlatformId.INSTAGRAM);
             expect(findPlatform("https://eeinstagram.com/p/Cxyz123/")?.id).toBe(PlatformId.INSTAGRAM);
+            expect(findPlatform("https://www.oginstagram.com/p/DgpG2ZBkf9Z/")?.id).toBe(PlatformId.INSTAGRAM);
         });
 
         it("detects Pixiv artworks, mobile, and old query formats", () => {
@@ -185,19 +186,34 @@ describe("Embed Fix Service", () => {
             );
         });
 
-        it("fixes Instagram URLs to eeinstagram", () => {
+        it("fixes Instagram URLs to www.oginstagram.com", () => {
             const ig = findPlatform("https://www.instagram.com/p/Cxyz123/")!;
-            expect(applyFix("https://www.instagram.com/p/Cxyz123/", ig)).toBe("https://eeinstagram.com/p/Cxyz123/");
+            expect(applyFix("https://www.instagram.com/p/Cxyz123/", ig)).toBe("https://www.oginstagram.com/p/Cxyz123/");
 
             const mIg = findPlatform("https://m.instagram.com/reel/Cxyz123/")!;
             expect(applyFix("https://m.instagram.com/reel/Cxyz123/", mIg)).toBe(
-                "https://eeinstagram.com/reel/Cxyz123/"
+                "https://www.oginstagram.com/reel/Cxyz123/"
             );
         });
 
-        it("does NOT double-prefix already-fixed Instagram URLs", () => {
+        it("normalises legacy Instagram proxies and does not double-prefix oginstagram URLs", () => {
             const ee = findPlatform("https://eeinstagram.com/p/Cxyz123/")!;
-            expect(applyFix("https://eeinstagram.com/p/Cxyz123/", ee)).toBe("https://eeinstagram.com/p/Cxyz123/");
+            expect(applyFix("https://eeinstagram.com/p/Cxyz123/", ee)).toBe("https://www.oginstagram.com/p/Cxyz123/");
+
+            const dd = findPlatform("https://ddinstagram.com/reel/Cxyz123/")!;
+            expect(applyFix("https://ddinstagram.com/reel/Cxyz123/", dd)).toBe(
+                "https://www.oginstagram.com/reel/Cxyz123/"
+            );
+
+            const apex = findPlatform("https://oginstagram.com/p/DgpG2ZBkf9Z/")!;
+            expect(applyFix("https://oginstagram.com/p/DgpG2ZBkf9Z/", apex)).toBe(
+                "https://www.oginstagram.com/p/DgpG2ZBkf9Z/"
+            );
+
+            const og = findPlatform("https://www.oginstagram.com/p/DgpG2ZBkf9Z/")!;
+            expect(applyFix("https://www.oginstagram.com/p/DgpG2ZBkf9Z/", og)).toBe(
+                "https://www.oginstagram.com/p/DgpG2ZBkf9Z/"
+            );
         });
 
         it("fixes Pixiv, Bluesky, Threads, and Facebook correctly", () => {

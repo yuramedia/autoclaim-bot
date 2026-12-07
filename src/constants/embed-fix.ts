@@ -61,9 +61,17 @@ export const PLATFORMS: PlatformConfig[] = [
         patterns: [
             /https?:\/\/(?:[a-z0-9-]+\.)*instagram\.com\/(?:p|reel|reels|tv)\/[\w-]+/i,
             /https?:\/\/(?:[a-z0-9-]+\.)*instagram\.com\/share\/(?:p|reel|reels?|r)\/[\w-]+/i,
-            /https?:\/\/(?:[a-z0-9-]+\.)*(?:eeinstagram|ddinstagram)\.com\/(?:p|reel|reels|tv)\/[\w-]+/i
+            /https?:\/\/(?:[a-z0-9-]+\.)*(?:eeinstagram|ddinstagram|oginstagram)\.com\/(?:p|reel|reels|tv)\/[\w-]+/i,
+            /https?:\/\/(?:[a-z0-9-]+\.)*(?:eeinstagram|ddinstagram|oginstagram)\.com\/share\/(?:p|reel|reels?|r)\/[\w-]+/i
         ],
-        fixes: [{ oldDomain: /https?:\/\/(?:[a-z0-9-]+\.)*instagram\.com/i, newDomain: "https://eeinstagram.com" }]
+        fixes: [
+            { oldDomain: /https?:\/\/(?:[a-z0-9-]+\.)*instagram\.com/i, newDomain: "https://www.oginstagram.com" },
+            {
+                oldDomain: /https?:\/\/(?:[a-z0-9-]+\.)*(?:eeinstagram|ddinstagram)\.com/i,
+                newDomain: "https://www.oginstagram.com"
+            },
+            { oldDomain: /https?:\/\/oginstagram\.com/i, newDomain: "https://www.oginstagram.com" }
+        ]
     },
     {
         id: PlatformId.PIXIV,

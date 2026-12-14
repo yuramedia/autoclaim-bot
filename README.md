@@ -159,11 +159,12 @@ Catatan **Petit Planet**: memakai cookie HoYoLAB yang sama. Pilih `Petit Planet`
 
 1. Login di [Silver Palace Gift](https://silverpalace.elementagames.com/special/gift/) dengan akun Elementa Anda.
 2. Buka DevTools → **Network**, aktifkan _Preserve log_, lalu klik **Redeem** dengan kode dummy (mis. `INVALIDCODE`) untuk melihat request `POST /server/index.php/gift/exchange`.
-3. Dari tab **Payload**, salin field: `channelToken`, `channelName`, `heiToken`, `passportId`, `roleId`, `worldId`.
-4. Jalankan `/setup-silverpalace` dan isi modal:
+3. Klik kanan request → **Copy** → salin seluruh isi tab **Payload** (JSON).
+4. **Cara paling cepat:** jalankan `/setup-silverpalace payload:<tempel JSON di sini>`. Bot akan mengambil `channelToken`, `channelName`, `heiToken`, `passportId`, `roleId`, dan `worldId` otomatis.
+5. Alternatif tanpa payload: jalankan `/setup-silverpalace` lalu isi modal:
     - 4 kredensial di atas
     - kolom **Role UID:Server ID** dengan format `<roleId>:<worldId>` (contoh `[REDACTED]:[REDACTED]`)
-5. Setelah tersimpan (terenkripsi), pakai `/redeem manual silverpalace <kode>`.
+6. Setelah tersimpan (terenkripsi), pakai `/redeem manual silverpalace <kode>`.
 
 Contoh format (nilai ** placeholder, jangan pakai kredensial asli di docs/chat):
 

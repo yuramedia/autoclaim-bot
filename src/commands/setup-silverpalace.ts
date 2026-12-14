@@ -14,19 +14,33 @@ import {
     MessageFlags
 } from "discord.js";
 import { logger } from "../core/logger";
+import { handleSilverPalacePayload } from "../handlers/silverpalace-modal";
 
 /**
  * Slash command data for the Silver Palace setup command.
  */
 export const data = new SlashCommandBuilder()
     .setName("setup-silverpalace")
-    .setDescription("Simpan kredensial Elementa untuk redeem kode Silver Palace");
+    .setDescription("Simpan kredensial Elementa untuk redeem kode Silver Palace")
+    .addStringOption(option =>
+        option
+            .setName("payload")
+            .setDescription("Tempel JSON Request Payload /gift/exchange dari DevTools (copy sekali)")
+            .setRequired(false)
+            .setMaxLength(4000)
+    );
 
 /**
  * Shows the credential modal.
  * @param interaction Chat input command interaction.
  */
 export async function execute(interaction: ChatInputCommandInteraction): Promise<void> {
+    const payload = interaction.options.getString("payload");
+    if (payload) {
+        await handleSilverPalacePayload(interaction);
+        return;
+    }
+
     try {
         const modal = new ModalBuilder().setCustomId("setup-silverpalace-modal").setTitle("Setup Silver Palace");
 

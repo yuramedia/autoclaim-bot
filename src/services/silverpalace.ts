@@ -74,6 +74,14 @@ export class SilverPalaceService {
                 return { success: true, message: data.desc || "Redeemed successfully" };
             }
 
+            // Observed live during testing with partial/incomplete credentials.
+            if (data?.code === -3) {
+                return {
+                    success: false,
+                    message: "Verification failed — check Elementa credentials/role and re-run `/setup-silverpalace`."
+                };
+            }
+
             // The exact retcode semantics are not documented by Elementa; always
             // surface the server's own message instead of guessing a category.
             const detail = typeof data?.desc === "string" && data.desc ? ` (${data.desc})` : "";

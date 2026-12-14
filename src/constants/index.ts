@@ -18,6 +18,7 @@ export * from "./amenzb";
 export * from "./tsukihime";
 export * from "./antihack";
 export * from "./youtube-feed";
+export * from "./silverpalace";
 
 /**
  * Discord Channel configurations.

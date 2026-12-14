@@ -6,6 +6,8 @@
 import { SlashCommandBuilder, type ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from "discord.js";
 import { User } from "../database";
 import { HoyolabService, type GameAccount } from "../services/hoyolab";
+import { SilverPalaceService } from "../services/silverpalace";
+import type { SilverPalaceCredentials } from "../types";
 import { getCodes } from "../services/code-source";
 import { getGameDisplayName } from "../constants";
 import { decryptTokenCompat, encryptToken } from "../utils/token-crypto";
@@ -30,7 +32,8 @@ export const data = new SlashCommandBuilder()
                         { name: "Genshin Impact", value: "genshin" },
                         { name: "Honkai: Star Rail", value: "starRail" },
                         { name: "Zenless Zone Zero", value: "zenlessZoneZero" },
-                        { name: "Petit Planet", value: "petitPlanet" }
+                        { name: "Petit Planet", value: "petitPlanet" },
+                        { name: "Silver Palace", value: "silverpalace" }
                     )
             )
             .addStringOption(option => option.setName("code").setDescription("The redemption code").setRequired(true))
@@ -99,7 +102,53 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const user = await User.findOne({ discordId: interaction.user.id }).lean();
-    if (!user || !user.hoyolab?.token) {
+    const subcommand = interaction.options.getSubcommand();
+
+    // Silver Palace is a separate Elementa account system — never route it
+    // through the HoYoLAB credential path or the Hashblen code feed.
+    if (subcommand === "manual" && interaction.options.getString("game", true) === "silverpalace") {
+        const code = interaction.options.getString("code", true).trim();
+
+        if (!user?.silverPalace) {
+            await interaction.editReply({
+                content: "❌ Silver Palace belum ter-setup. Gunakan `/setup-silverpalace` terlebih dahulu."
+            });
+            return;
+        }
+
+        const decrypted = decryptTokenCompat(user.silverPalace.credentials);
+        let credentials: SilverPalaceCredentials;
+        try {
+            credentials = JSON.parse(decrypted.value) as SilverPalaceCredentials;
+        } catch {
+            await interaction.editReply({
+                content: "❌ Kredensial Silver Palace rusak. Ulangi `/setup-silverpalace`."
+            });
+            return;
+        }
+        if (decrypted.needsReEncryption) {
+            await User.updateOne(
+                { discordId: interaction.user.id },
+                { $set: { "silverPalace.credentials": encryptToken(decrypted.value) } }
+            );
+        }
+
+        const service = new SilverPalaceService(credentials);
+        const result = await service.redeem(code, {
+            roleUid: user.silverPalace.roleUid,
+            serverId: user.silverPalace.worldId
+        });
+
+        const embed = new EmbedBuilder()
+            .setTitle("Silver Palace Redemption")
+            .setColor(0x00ff00) // Green
+            .setDescription(`${result.success ? "✅" : "❌"} ${result.message}`)
+            .setTimestamp();
+        await interaction.editReply({ embeds: [embed] });
+        return;
+    }
+
+    if (!user?.hoyolab?.token) {
         await interaction.editReply({
             content: "❌ You need to setup your Hoyolab account first using `/setup-hoyolab`."
         });
@@ -116,8 +165,6 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
             { $set: { "hoyolab.token": encryptToken(hoyolabDecrypt.value) } }
         );
     }
-
-    const subcommand = interaction.options.getSubcommand();
 
     try {
         if (subcommand === "manual") {

@@ -4,6 +4,7 @@ Bot Discord untuk auto-claim daily rewards dan notifikasi feed:
 
 - **Hoyolab**: Genshin Impact, Honkai Star Rail, Honkai Impact 3rd, Tears of Themis, Zenless Zone Zero, Petit Planet
 - **SKPORT/Endfield**: Arknights: Endfield
+- **Silver Palace**: redeem kode gift (akun Elementa Games)
 - **Crunchyroll**: episode terbaru, rilis, lineup, dan subtitle (butuh `CR_ETP_RT`)
 - **Feed lain**: U2 BDMV dan YouTube
 - **Utilitas**: KBBI, Jisho, embed, antihack
@@ -53,20 +54,22 @@ Script ini menulis keenam flag game ke `true` untuk user yang sudah punya token;
 
 ### 🔧 Setup
 
-| Command                | Description                                    |
-| ---------------------- | ---------------------------------------------- |
-| `/setup-hoyolab`       | Simpan token Hoyolab dan pilih game            |
-| `/setup-hoyolab-games` | Ubah daftar game Hoyolab tanpa mengulang token |
-| `/setup-endfield`      | Simpan token SKPORT/Endfield                   |
+| Command                | Description                                           |
+| ---------------------- | ----------------------------------------------------- |
+| `/setup-hoyolab`       | Simpan token Hoyolab dan pilih game                   |
+| `/setup-hoyolab-games` | Ubah daftar game Hoyolab tanpa mengulang token        |
+| `/setup-endfield`      | Simpan token SKPORT/Endfield                          |
+| `/setup-silverpalace`  | Simpan kredensial Elementa untuk redeem Silver Palace |
 
 ### 🎮 Claim & Redeem
 
-| Command                 | Description                                    |
-| ----------------------- | ---------------------------------------------- |
-| `/claim`                | Manual claim semua reward (Hoyolab + Endfield) |
-| `/claim hoyolab`        | Manual claim Hoyolab saja                      |
-| `/claim endfield`       | Manual claim Endfield saja                     |
-| `/redeem <game> <code>` | Redeem gift code untuk game tertentu           |
+| Command                              | Description                                    |
+| ------------------------------------ | ---------------------------------------------- |
+| `/claim`                             | Manual claim semua reward (Hoyolab + Endfield) |
+| `/claim hoyolab`                     | Manual claim Hoyolab saja                      |
+| `/claim endfield`                    | Manual claim Endfield saja                     |
+| `/redeem <game> <code>`              | Redeem gift code (HoYoLAB atau `silverpalace`) |
+| `/redeem manual silverpalace <kode>` | Redeem kode Silver Palace pakai akun Elementa  |
 
 ### 📊 Info
 
@@ -149,6 +152,30 @@ Catatan **Petit Planet**: memakai cookie HoYoLAB yang sama. Pilih `Petit Planet`
 2. Buka tab baru: `https://web-api.skport.com/cookie_store/account_token`
 3. Copy bagian `code` dari JSON yang muncul
 4. Paste di `/setup-endfield`
+
+### Token Silver Palace (Elementa)
+
+**Silver Palace bukan game HoYoLAB.** Akun, endpoint, dan sistem kode-nya berbeda. Kode HoYoLAB / Hashblen tidak bisa dipakai di sini, dan `/redeem auto` sengaja tidak mengirim kode game lain ke Silver Palace.
+
+1. Login di [Silver Palace Gift](https://silverpalace.elementagames.com/special/gift/) dengan akun Elementa Anda.
+2. Buka DevTools → **Network**, aktifkan _Preserve log_, lalu klik **Redeem** dengan kode dummy (mis. `INVALIDCODE`) untuk melihat request `POST /server/index.php/gift/exchange`.
+3. Dari tab **Payload**, salin field: `channelToken`, `channelName`, `heiToken`, `passportId`, `roleId`, `worldId`.
+4. Jalankan `/setup-silverpalace` dan isi modal:
+    - 4 kredensial di atas
+    - kolom **Role UID:Server ID** dengan format `<roleId>:<worldId>` (contoh `[REDACTED]:[REDACTED]`)
+5. Setelah tersimpan (terenkripsi), pakai `/redeem manual silverpalace <kode>`.
+
+Contoh format (nilai ** placeholder, jangan pakai kredensial asli di docs/chat):
+
+```text
+channelToken=[REDACTED]
+channelName=[REDACTED]
+heiToken=[REDACTED]
+passportId=[REDACTED]
+role=[REDACTED]:[REDACTED]
+```
+
+Kode akan otomatis diubah ke huruf kapital dan spasi dihapus oleh bot, mengikuti perilaku halaman resmi. Hadiah diambil dari mailbox karakter di game. Jika server menolak dengan `Verification Failed`, periksa kembali keempat kredensial dan pasangan role/server lalu ulangi `/setup-silverpalace`.
 
 ### Crunchyroll `etp_rt`
 

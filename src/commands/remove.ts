@@ -21,7 +21,8 @@ export const data = new SlashCommandBuilder()
             .addChoices(
                 { name: "All", value: "all" },
                 { name: "Hoyolab", value: "hoyolab" },
-                { name: "Endfield", value: "endfield" }
+                { name: "Endfield", value: "endfield" },
+                { name: "Silver Palace", value: "silverpalace" }
             )
     );
 
@@ -60,6 +61,11 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
             await removeUserService(interaction.user.id, "endfield");
             await interaction.editReply({
                 content: "✅ Your Endfield token has been removed."
+            });
+        } else if (service === "silverpalace") {
+            await removeUserService(interaction.user.id, "silverpalace");
+            await interaction.editReply({
+                content: "✅ Kredensial Silver Palace telah dihapus."
             });
         }
     } catch (error) {

@@ -82,12 +82,12 @@ Script ini menulis keenam flag game ke `true` untuk user yang sudah punya token;
 
 ### ⚙️ Settings
 
-| Command           | Description                                |
-| ----------------- | ------------------------------------------ |
-| `/settings`       | Toggle notifikasi DM claim                 |
-| `/embed-settings` | Kustomisasi tampilan embed (warna, layout) |
-| `/remove`         | Hapus token dari database                  |
-| `/antihack`       | Kelola kanal jebakan akun compromise       |
+| Command           | Description                                         |
+| ----------------- | --------------------------------------------------- |
+| `/settings`       | Toggle notifikasi DM claim                          |
+| `/embed-settings` | Kustomisasi tampilan embed (warna, layout)          |
+| `/remove`         | Hapus token dari database (termasuk `silverpalace`) |
+| `/antihack`       | Kelola kanal jebakan akun compromise                |
 
 ### 📺 Crunchyroll & Anime Feed
 
@@ -175,7 +175,7 @@ passportId=[REDACTED]
 role=[REDACTED]:[REDACTED]
 ```
 
-Kode akan otomatis diubah ke huruf kapital dan spasi dihapus oleh bot, mengikuti perilaku halaman resmi. Hadiah diambil dari mailbox karakter di game. Jika server menolak dengan `Verification Failed`, periksa kembali keempat kredensial dan pasangan role/server lalu ulangi `/setup-silverpalace`.
+Kode akan otomatis diubah ke huruf kapital dan spasi dihapus oleh bot, mengikuti perilaku halaman resmi. Hadiah diambil dari mailbox karakter di game. `/status` menampilkan Role UID & Server (kredensial tetap tersembunyi); `/remove silverpalace` menghapus kredensial. Jika server menolak dengan `Verification Failed`, periksa kembali keempat kredensial dan pasangan role/server lalu ulangi `/setup-silverpalace`.
 
 ### Crunchyroll `etp_rt`
 

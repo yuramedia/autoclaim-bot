@@ -27,7 +27,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `/setup-hoyolab-games` — ubah daftar game tanpa memasukkan cookie ulang; menu menampilkan pilihan saat ini sebagai default
 - `bun run migrate:hoyolab-games` — migrasi opsional untuk mengaktifkan keenam game pada user lama
 - **Auto-skip game tanpa akun** — flag game dimatikan permanen saat `getGameAccounts` kosong atau respons HoYoLAB mengandung "Character info not found"; user dapat mengaktifkan lagi lewat `/setup-hoyolab-games`
-- **Silver Palace redeem support** — service Elementa terpisah, `/setup-silverpalace`, `/redeem manual silverpalace <code>`, dan Redemption History; endpoint/parameter diverifikasi di issue #36 dan berhasil dites live
+- **Silver Palace redeem support** — service Elementa terpisah, `/setup-silverpalace`, `/redeem manual silverpalace <code>`; endpoint/parameter diverifikasi di issue #36 dan berhasil dites live
 - Dokumentasi Silver Palace di README — cara ambil kredensial dari Network payload, format `roleId:worldId`, dan penegasan bahwa kode HoYoLAB tidak berlaku
 - `CR_ETP_RT` — konfigurasi cookie `etp_rt` untuk auth Crunchyroll account-scoped
 - `src/services/crunchyroll-auth.ts` + test — builder request `etp_rt_cookie` dan `maskCredential()`

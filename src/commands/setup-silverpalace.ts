@@ -72,7 +72,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
             new TextInputBuilder()
                 .setCustomId("sp-role")
                 .setLabel("Role UID:Server ID")
-                .setPlaceholder("2521321213:7001")
+                .setPlaceholder("[REDACTED]:[REDACTED]")
                 .setStyle(TextInputStyle.Short)
                 .setRequired(true)
                 .setMinLength(3)

@@ -116,35 +116,42 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
             return;
         }
 
-        const decrypted = decryptTokenCompat(user.silverPalace.credentials);
-        let credentials: SilverPalaceCredentials;
         try {
-            credentials = JSON.parse(decrypted.value) as SilverPalaceCredentials;
-        } catch {
-            await interaction.editReply({
-                content: "❌ Kredensial Silver Palace rusak. Ulangi `/setup-silverpalace`."
+            const decrypted = decryptTokenCompat(user.silverPalace.credentials);
+            let credentials: SilverPalaceCredentials;
+            try {
+                credentials = JSON.parse(decrypted.value) as SilverPalaceCredentials;
+            } catch {
+                await interaction.editReply({
+                    content: "❌ Kredensial Silver Palace rusak. Ulangi `/setup-silverpalace`."
+                });
+                return;
+            }
+            if (decrypted.needsReEncryption) {
+                await User.updateOne(
+                    { discordId: interaction.user.id },
+                    { $set: { "silverPalace.credentials": encryptToken(decrypted.value) } }
+                );
+            }
+
+            const service = new SilverPalaceService(credentials);
+            const result = await service.redeem(code, {
+                roleUid: user.silverPalace.roleUid,
+                serverId: user.silverPalace.worldId
             });
-            return;
-        }
-        if (decrypted.needsReEncryption) {
-            await User.updateOne(
-                { discordId: interaction.user.id },
-                { $set: { "silverPalace.credentials": encryptToken(decrypted.value) } }
-            );
-        }
 
-        const service = new SilverPalaceService(credentials);
-        const result = await service.redeem(code, {
-            roleUid: user.silverPalace.roleUid,
-            serverId: user.silverPalace.worldId
-        });
-
-        const embed = new EmbedBuilder()
-            .setTitle("Silver Palace Redemption")
-            .setColor(0x00ff00) // Green
-            .setDescription(`${result.success ? "✅" : "❌"} ${result.message}`)
-            .setTimestamp();
-        await interaction.editReply({ embeds: [embed] });
+            const embed = new EmbedBuilder()
+                .setTitle("Silver Palace Redemption")
+                .setColor(result.success ? 0x00ff00 : 0xff0000)
+                .setDescription(`${result.success ? "✅" : "❌"} ${result.message}`)
+                .setTimestamp();
+            await interaction.editReply({ embeds: [embed] });
+        } catch (error) {
+            logger.error({ msg: "Silver Palace redeem failed", err: error });
+            await interaction.editReply({
+                content: "❌ Gagal memproses redeem Silver Palace. Coba ulangi `/setup-silverpalace`."
+            });
+        }
         return;
     }
 

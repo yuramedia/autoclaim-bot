@@ -64,7 +64,8 @@ export async function handleSilverPalaceModal(interaction: ModalSubmitInteractio
                 .replace(/[\r\n"]+/g, "");
 
         const channelToken = read("sp-channel-token");
-        const channelName = read("sp-channel-name") || "official";
+        // Verified live payload uses "email" (Elementa email login SDK).
+        const channelName = read("sp-channel-name") || "email";
         const heiToken = read("sp-hei-token");
         const passportId = read("sp-passport-id");
         const roleInput = read("sp-role");

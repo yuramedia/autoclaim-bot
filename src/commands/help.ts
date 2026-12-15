@@ -23,13 +23,17 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
         const embed = new EmbedBuilder()
             .setTitle("📖 Auto-Claim Bot Help")
             .setColor(0x5865f2)
-            .setDescription("This bot helps you automatically claim daily rewards for Hoyolab and Arknights: Endfield.")
+            .setDescription(
+                "This bot claims daily rewards for Hoyolab & Arknights: Endfield, and redeems Silver Palace codes (Elementa)."
+            )
             .addFields(
                 {
                     name: "🔧 Setup Commands",
                     value: [
                         "`/setup-hoyolab` - Setup Hoyolab cookie or Cookie Editor export",
-                        "`/setup-endfield` - Setup SKPORT/Endfield token"
+                        "`/setup-hoyolab-games` - Change enabled games without re-entering the cookie",
+                        "`/setup-endfield` - Setup SKPORT/Endfield token",
+                        "`/setup-silverpalace` - Setup Elementa credentials for Silver Palace"
                     ].join("\n"),
                     inline: false
                 },
@@ -39,7 +43,8 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                         "`/claim` - Manually claim all rewards",
                         "`/claim hoyolab` - Claim Hoyolab rewards only",
                         "`/claim endfield` - Claim Endfield rewards only",
-                        "`/redeem <game> <code>` - Redeem game code"
+                        "`/redeem <game> <code>` - Redeem HoYoLAB game code",
+                        "`/redeem manual silverpalace <code>` - Redeem Silver Palace code"
                     ].join("\n"),
                     inline: false
                 },
@@ -84,7 +89,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     name: "⚙️ Settings Commands",
                     value: [
                         "`/settings notify true/false` - Toggle DM notifications",
-                        "`/remove all/hoyolab/endfield` - Remove saved tokens"
+                        "`/remove all/hoyolab/endfield/silverpalace` - Remove saved tokens"
                     ].join("\n"),
                     inline: false
                 },
@@ -130,6 +135,19 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     inline: false
                 },
                 {
+                    name: "🏙️ Silver Palace (Elementa)",
+                    value: [
+                        "1. Login at https://silverpalace.elementagames.com/special/gift/",
+                        "2. Paste `docs/silverpalace-payload-snippet.js` in the browser Console before clicking Redeem",
+                        "3. Click Redeem with a dummy code — the payload is copied to your clipboard",
+                        "4. `/setup-silverpalace payload:<paste>` (or fill the modal manually)",
+                        "",
+                        "⚠️ Not a HoYoLAB game — HoYoLAB/Hashblen codes do not work here.",
+                        "💡 If redeem says `Verification Failed`, the token expired: capture a fresh payload."
+                    ].join("\n"),
+                    inline: false
+                },
+                {
                     name: "⏰ Auto-Claim Schedule",
                     value: (() => {
                         const { hour, minute } = config.scheduler;
@@ -139,7 +157,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     inline: false
                 }
             )
-            .setFooter({ text: "Auto-Claim Bot • Hoyolab & Endfield" })
+            .setFooter({ text: "Auto-Claim Bot • Hoyolab, Endfield & Silver Palace" })
             .setTimestamp();
 
         await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });

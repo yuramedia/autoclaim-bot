@@ -2,6 +2,7 @@ import * as setupHoyolab from "./setup-hoyolab";
 import * as setupHoyolabGames from "./setup-hoyolab-games";
 import * as setupEndfield from "./setup-endfield";
 import * as setupSilverPalace from "./setup-silverpalace";
+import * as choice from "./choice";
 import * as claim from "./claim";
 import * as status from "./status";
 import * as remove from "./remove";
@@ -31,6 +32,7 @@ export const commands = [
     setupHoyolabGames,
     setupEndfield,
     setupSilverPalace,
+    choice,
     claim,
     status,
     remove,

@@ -42,7 +42,7 @@ export function buildRichEmbed(info: PostInfo, platform: PlatformConfig, postUrl
     // Author
     if (info.author.name) {
         let displayName = info.author.name;
-        // Hanya tambahkan username jika bukan dari Facebook dan bukan 'unknown'
+        // Only add the username if it is not from Facebook and not 'unknown'
         if (
             platform.id !== PlatformId.FACEBOOK &&
             info.author.username &&

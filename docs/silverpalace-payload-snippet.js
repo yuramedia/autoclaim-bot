@@ -1,10 +1,10 @@
 /* oxlint-disable no-underscore-dangle, unicorn/consistent-function-scoping, unicorn/prefer-add-event-listener */
-// Tempel snippet ini di Console browser setelah login & role dipilih, SEBELUM klik Redeem.
-// Payload /gift/exchange akan otomatis disalin ke clipboard setelah request tertangkap.
-// Refresh halaman dulu jika interceptor versi lama masih aktif.
+// Paste this snippet in the browser Console after login and role selection, BEFORE clicking Redeem.
+// The /gift/exchange payload is copied to the clipboard automatically once the request is captured.
+// Refresh the page first if an older interceptor is still active.
 (() => {
     if (window.__spHooked) {
-        console.info("[SP] Interceptor sudah aktif. Refresh halaman dulu untuk memasang versi baru.");
+        console.info("[SP] Interceptor is already active. Refresh the page to install the new version.");
         return;
     }
     window.__spHooked = true;
@@ -60,7 +60,7 @@
         document.getElementById("__spCopyBtn")?.remove();
         const btn = document.createElement("button");
         btn.id = "__spCopyBtn";
-        btn.textContent = "📋 Salin payload Silver Palace";
+        btn.textContent = "📋 Copy Silver Palace payload";
         btn.style.cssText =
             "position:fixed;z-index:2147483647;bottom:20px;right:20px;padding:12px 16px;border:0;border-radius:8px;font:600 14px system-ui,sans-serif;color:#fff;background:#1565c0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)";
         btn.onclick = async () => {
@@ -68,8 +68,8 @@
             btn.remove();
             toast(
                 ok
-                    ? "✓ Payload disalin. Tempel ke bot."
-                    : "✗ Gagal menyalin. Jalankan copy(JSON.stringify(window.__spPayload)) di Console.",
+                    ? "✓ Payload copied. Paste it into the bot."
+                    : "✗ Copy failed. Run copy(JSON.stringify(window.__spPayload)) in the Console.",
                 ok
             );
         };
@@ -78,17 +78,19 @@
 
     const save = async (obj, via) => {
         if (!obj || typeof obj !== "object") {
-            console.warn("[SP] Request tertangkap, tapi body tidak terbaca.");
+            console.warn("[SP] Request captured, but the body could not be read.");
             return;
         }
         window.__spPayload = obj;
-        console.info(`[SP] Payload tertangkap via ${via}. Field: ${Object.keys(obj).join(", ")}`);
+        console.info(`[SP] Payload captured via ${via}. Fields: ${Object.keys(obj).join(", ")}`);
         const text = JSON.stringify(obj);
         if (await tryCopy(text)) {
-            console.info("[SP] ✓ Otomatis disalin ke clipboard. Tempel ke bot.");
-            toast("✓ Payload disalin ke clipboard. Tempel ke bot.");
+            console.info("[SP] ✓ Copied to clipboard automatically. Paste it into the bot.");
+            toast("✓ Payload copied to clipboard. Paste it into the bot.");
         } else {
-            console.warn("[SP] Clipboard diblokir browser. Klik tombol biru di pojok kanan bawah halaman.");
+            console.warn(
+                "[SP] Clipboard was blocked by the browser. Click the blue button at the bottom-right of the page."
+            );
             showButton(text);
         }
     };
@@ -125,6 +127,6 @@
     };
 
     console.info(
-        "[SP] Interceptor aktif. Isi kode apa saja (boleh kode dummy), lalu klik Redeem. Payload akan otomatis disalin."
+        "[SP] Interceptor active. Enter any code (a dummy code is fine), then click Redeem. The payload will be copied automatically."
     );
 })();

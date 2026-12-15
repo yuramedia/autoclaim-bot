@@ -65,7 +65,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
         } else if (service === "silverpalace") {
             await removeUserService(interaction.user.id, "silverpalace");
             await interaction.editReply({
-                content: "✅ Kredensial Silver Palace telah dihapus."
+                content: "✅ Silver Palace credentials have been removed."
             });
         }
     } catch (error) {

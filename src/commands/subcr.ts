@@ -437,7 +437,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                 await interaction.editReply({
                     content:
                         "⚠️ **Crunchyroll Stream Limit Reached** (`TOO_MANY_ACTIVE_STREAMS`).\n" +
-                        "Akun Crunchyroll sedang memiliki sesi pemutaran aktif atau batas stream tercapai. Harap tunggu 1–2 menit agar sesi sebelumnya ditutup, lalu coba lagi."
+                        "The Crunchyroll account has an active playback session or the stream limit has been reached. Please wait 1–2 minutes for the previous session to close, then try again."
                 });
                 return;
             }

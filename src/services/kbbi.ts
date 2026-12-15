@@ -186,7 +186,7 @@ export const searchKbbi = async (word: string): Promise<KbbiResult | null> => {
         let lemma = $h2.clone().children().remove().end().text().trim();
         const otherDetails: string[] = [];
 
-        // Check for small tags inside h2 (e.g., "bentuk tidak baku: ...")
+        // Check for small tags inside h2 (e.g., the Indonesian KBBI label "bentuk tidak baku: ...")
         $h2.find("small").each((_i, el) => {
             otherDetails.push($(el).text().trim());
         });

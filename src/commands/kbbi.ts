@@ -56,7 +56,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
         }
 
         if (result.synonyms && result.synonyms.length > 0) {
-            const listFormatter = new Intl.ListFormat("id", { style: "long", type: "conjunction" });
+            const listFormatter = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
             description += "\n";
             result.synonyms.forEach(group => {
                 const maxSynonyms = 15;
@@ -65,7 +65,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     shownSynonyms.length > 1 ? listFormatter.format(shownSynonyms) : shownSynonyms.join("");
                 if (group.words.length > maxSynonyms) {
                     const remainingCount = group.words.length - maxSynonyms;
-                    const linkText = `dan ${remainingCount} lainnya`;
+                    const linkText = `and ${remainingCount} more`;
                     if (result.thesaurusUrl) {
                         synonymText += ` [${linkText}](${result.thesaurusUrl})`;
                     } else {

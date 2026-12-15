@@ -111,7 +111,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
         if (!user?.silverPalace) {
             await interaction.editReply({
-                content: "❌ Silver Palace belum ter-setup. Gunakan `/setup-silverpalace` terlebih dahulu."
+                content: "❌ Silver Palace is not set up. Use `/setup-silverpalace` first."
             });
             return;
         }
@@ -123,7 +123,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                 credentials = JSON.parse(decrypted.value) as SilverPalaceCredentials;
             } catch {
                 await interaction.editReply({
-                    content: "❌ Kredensial Silver Palace rusak. Ulangi `/setup-silverpalace`."
+                    content: "❌ Silver Palace credentials are corrupted. Re-run `/setup-silverpalace`."
                 });
                 return;
             }
@@ -149,7 +149,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
         } catch (error) {
             logger.error({ msg: "Silver Palace redeem failed", err: error });
             await interaction.editReply({
-                content: "❌ Gagal memproses redeem Silver Palace. Coba ulangi `/setup-silverpalace`."
+                content: "❌ Failed to process Silver Palace redemption. Try `/setup-silverpalace` again."
             });
         }
         return;

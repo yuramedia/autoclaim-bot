@@ -30,7 +30,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
         if (!user?.hoyolab?.token) {
             await interaction.editReply({
-                content: "❌ Token Hoyolab belum tersimpan. Jalankan `/setup-hoyolab` terlebih dahulu."
+                content: "❌ No Hoyolab token saved. Run `/setup-hoyolab` first."
             });
             return;
         }
@@ -40,18 +40,18 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
 
         await interaction.editReply({
             content:
-                "✅ Pilih game yang ingin di-claim otomatis.\n" +
-                "Pilihan saat ini sudah dicentang — ubah sesuai kebutuhan, lalu kirim.",
+                "✅ Select the games to claim automatically.\n" +
+                "Current selections are pre-checked — change as needed, then submit.",
             components: [row]
         });
     } catch (error: unknown) {
         logger.error(error, "setup-hoyolab-games command failed");
         try {
             if (interaction.deferred || interaction.replied) {
-                await interaction.editReply({ content: "❌ Gagal membuka menu pilihan game." });
+                await interaction.editReply({ content: "❌ Failed to open the game selection menu." });
             } else {
                 await interaction.reply({
-                    content: "❌ Gagal membuka menu pilihan game.",
+                    content: "❌ Failed to open the game selection menu.",
                     flags: MessageFlags.Ephemeral
                 });
             }

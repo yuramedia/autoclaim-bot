@@ -34,7 +34,7 @@ describe("parseSilverPalacePayload", () => {
     });
 
     test("rejects invalid JSON and missing fields", () => {
-        expect(() => parseSilverPalacePayload("not-json")).toThrow("Payload bukan JSON");
+        expect(() => parseSilverPalacePayload("not-json")).toThrow("Payload is not valid JSON");
         expect(() => parseSilverPalacePayload(JSON.stringify({ channelToken: "x" }))).toThrow("missing required field");
     });
 
@@ -46,6 +46,6 @@ describe("parseSilverPalacePayload", () => {
             roleId: "abc",
             worldId: "976"
         });
-        expect(() => parseSilverPalacePayload(raw)).toThrow("harus berupa angka");
+        expect(() => parseSilverPalacePayload(raw)).toThrow("must be numeric");
     });
 });

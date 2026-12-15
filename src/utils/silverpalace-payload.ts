@@ -22,11 +22,11 @@ export function parseSilverPalacePayload(raw: string): ParsedSilverPalacePayload
     try {
         parsed = JSON.parse(raw);
     } catch {
-        throw new Error("Payload bukan JSON yang valid. Salin seluruh isi tab Payload dari DevTools.");
+        throw new Error("Payload is not valid JSON. Copy the entire Payload tab content from DevTools.");
     }
 
     if (!parsed || typeof parsed !== "object") {
-        throw new Error("Payload harus berupa objek JSON.");
+        throw new Error("Payload must be a JSON object.");
     }
 
     const data = parsed as Record<string, unknown>;
@@ -50,7 +50,7 @@ export function parseSilverPalacePayload(raw: string): ParsedSilverPalacePayload
         if (!value) throw new Error(`Payload missing required field: ${name}`);
     }
     if (!/^\d+$/.test(roleUid) || !/^\d+$/.test(worldId)) {
-        throw new Error("`roleId` dan `worldId` harus berupa angka.");
+        throw new Error("`roleId` and `worldId` must be numeric.");
     }
 
     return { credentials, roleUid, worldId };

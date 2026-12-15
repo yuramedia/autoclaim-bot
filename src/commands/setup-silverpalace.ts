@@ -21,11 +21,11 @@ import { handleSilverPalacePayload } from "../handlers/silverpalace-modal";
  */
 export const data = new SlashCommandBuilder()
     .setName("setup-silverpalace")
-    .setDescription("Simpan kredensial Elementa untuk redeem kode Silver Palace")
+    .setDescription("Save Elementa credentials for Silver Palace code redemption")
     .addStringOption(option =>
         option
             .setName("payload")
-            .setDescription("Tempel JSON Request Payload /gift/exchange dari DevTools (copy sekali)")
+            .setDescription("Paste the /gift/exchange Request Payload JSON from DevTools (one copy)")
             .setRequired(false)
             .setMaxLength(4000)
     );

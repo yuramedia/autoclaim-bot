@@ -158,10 +158,10 @@ Catatan **Petit Planet**: memakai cookie HoYoLAB yang sama. Pilih `Petit Planet`
 **Silver Palace bukan game HoYoLAB.** Akun, endpoint, dan sistem kode-nya berbeda. Kode HoYoLAB / Hashblen tidak bisa dipakai di sini, dan `/redeem auto` sengaja tidak mengirim kode game lain ke Silver Palace.
 
 1. Login di [Silver Palace Gift](https://silverpalace.elementagames.com/special/gift/) dengan akun Elementa Anda.
-2. Buka DevTools → **Network**, aktifkan _Preserve log_, lalu klik **Redeem** dengan kode dummy (mis. `INVALIDCODE`) untuk melihat request `POST /server/index.php/gift/exchange`.
-3. Klik kanan request → **Copy** → salin seluruh isi tab **Payload** (JSON).
-4. **Cara paling cepat:** jalankan `/setup-silverpalace payload:<tempel JSON di sini>`. Bot akan mengambil `channelToken`, `channelName`, `heiToken`, `passportId`, `roleId`, dan `worldId` otomatis.
-5. Alternatif tanpa payload: jalankan `/setup-silverpalace` lalu isi modal:
+2. Salin isi [`docs/silverpalace-payload-snippet.js`](docs/silverpalace-payload-snippet.js) ke Console browser (F12) — pasang **sebelum** klik Redeem. Kalau interceptor lama masih aktif, refresh halaman dulu.
+3. Isi kode dummy (mis. `INVALIDCODE`) lalu klik **Redeem**. Snippet akan otomatis menyalin payload `/gift/exchange` ke clipboard; kalau clipboard diblokir, klik tombol biru **Salin payload Silver Palace** di pojok kanan bawah.
+4. Di Discord jalankan `/setup-silverpalace payload:` lalu tempel hasil clipboard. Bot akan mengambil `channelToken`, `channelName`, `heiToken`, `passportId`, `roleId`, dan `worldId` otomatis.
+5. Alternatif tanpa snippet: buka DevTools → **Network**, klik request `POST /gift/exchange`, lalu salin seluruh isi tab **Payload** (JSON). Atau jalankan `/setup-silverpalace` dan isi modal:
     - 4 kredensial di atas
     - kolom **Role UID:Server ID** dengan format `<roleId>:<worldId>` (contoh `[REDACTED]:[REDACTED]`)
 6. Setelah tersimpan (terenkripsi), pakai `/redeem manual silverpalace <kode>`.
@@ -176,7 +176,9 @@ passportId=[REDACTED]
 role=[REDACTED]:[REDACTED]
 ```
 
-Kode akan otomatis diubah ke huruf kapital dan spasi dihapus oleh bot, mengikuti perilaku halaman resmi. Hadiah diambil dari mailbox karakter di game. `/status` menampilkan Role UID & Server (kredensial tetap tersembunyi); `/remove silverpalace` menghapus kredensial. Jika server menolak dengan `Verification Failed`, periksa kembali keempat kredensial dan pasangan role/server lalu ulangi `/setup-silverpalace`.
+Kode akan otomatis diubah ke huruf kapital dan spasi dihapus oleh bot, mengikuti perilaku halaman resmi. Hadiah diambil dari mailbox karakter di game. `/status` menampilkan Role UID & Server (kredensial tetap tersembunyi); `/remove silverpalace` menghapus kredensial. Jika server menolak dengan `Verification Failed`, berarti payload sudah kedaluwarsa — pasang ulang snippet, klik Redeem lagi, lalu ulangi `/setup-silverpalace`.
+
+Setelah payload ditempel ke bot, clipboard masih berisi token. Jika memakai riwayat clipboard Windows (`Win+V`), hapus entri tersebut.
 
 ### Crunchyroll `etp_rt`
 

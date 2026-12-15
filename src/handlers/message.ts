@@ -17,6 +17,7 @@ import { getCachedGuildSettings, type IGuildSettings } from "../database/models/
 import { getMaxDownloadSize } from "../constants/media-downloader";
 import { checkAntihack } from "./antihack";
 import { logger } from "../core/logger";
+import { buildChoiceEmbed, normalizeChoices, pickRandomChoice } from "../utils/random-choice";
 
 import type { VKRFormat } from "../types/media-downloader";
 
@@ -95,6 +96,38 @@ export function createResolutionSelectMenu(
 }
 
 /**
+ * Handles the !choice / !pilih prefix commands.
+ * @param message - The incoming Discord message
+ * @returns True when the message was a choice command and has been answered
+ */
+export async function handlePrefixChoice(message: Message): Promise<boolean> {
+    const match = message.content.trim().match(/^!(?:choice|pilih)\b\s*([\s\S]*)$/i);
+    if (!match) return false;
+
+    try {
+        const choices = normalizeChoices((match[1] ?? "").split(/[,\n]+/));
+        if (choices.length < 2) {
+            await message.reply("❌ Provide at least two distinct choices, separated by commas.");
+            return true;
+        }
+
+        const picked = pickRandomChoice(choices);
+        if (!picked) return true;
+
+        await message.reply({
+            embeds: [buildChoiceEmbed(choices, picked)],
+            allowedMentions: { repliedUser: false }
+        });
+    } catch (error) {
+        logger.error(error, "[handlePrefixChoice] Failed to pick a choice");
+        await message.reply("❌ Failed to pick a choice.").catch(replyError => {
+            logger.error(replyError, "[handlePrefixChoice] Failed to send error reply");
+        });
+    }
+    return true;
+}
+
+/**
  * Handles the messageCreate event. Checks if the message contains social media URLs,
  * retrieves the appropriate rich embeds or media files according to guild settings,
  * posts them as a reply, and suppresses the original embeds.
@@ -111,6 +144,9 @@ export async function handleMessage(message: Message): Promise<void> {
 
         // Skip webhook messages
         if (message.webhookId) return;
+
+        // Prefix choice commands work in guilds and DMs, before embed fix logic
+        if (await handlePrefixChoice(message)) return;
 
         // Skip if already processed (before hitting DB/antihack)
         if (processedMessages.has(message.id)) return;

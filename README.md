@@ -101,13 +101,15 @@ Script ini menulis keenam flag game ke `true` untuk user yang sudah punya token;
 
 ### 🗂️ Utilitas
 
-| Command    | Description                               |
-| ---------- | ----------------------------------------- |
-| `/embed`   | Kirim ulang link sebagai embed Discord    |
-| `/u2-feed` | Lihat torrent terbaru dari U2 BDMV feed   |
-| `/youtube` | Atur notifikasi channel YouTube           |
-| `/kbbi`    | Cari kata di Kamus Besar Bahasa Indonesia |
-| `/jisho`   | Cari kata dalam kamus Jepang–Indonesia    |
+| Command              | Description                                      |
+| -------------------- | ------------------------------------------------ |
+| `/embed`             | Kirim ulang link sebagai embed Discord           |
+| `/u2-feed`           | Lihat torrent terbaru dari U2 BDMV feed          |
+| `/youtube`           | Atur notifikasi channel YouTube                  |
+| `/kbbi`              | Cari kata di Kamus Besar Bahasa Indonesia        |
+| `/jisho`             | Cari kata dalam kamus Jepang–Indonesia           |
+| `/choice`            | Pilih satu opsi secara acak (maks 10)            |
+| `!choice` / `!pilih` | Pilih acak dari daftar dipisah koma (juga di DM) |
 
 ## Environment Variables
 

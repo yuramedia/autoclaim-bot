@@ -72,7 +72,9 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     name: "🔍 Dictionaries & Utilities",
                     value: [
                         "`/jisho <word>` - Search Japanese-English dictionary on Jisho",
-                        "`/kbbi <word>` - Search Indonesian definitions in KBBI dictionary"
+                        "`/kbbi <word>` - Search Indonesian definitions in KBBI dictionary",
+                        "`/choice <choice_1> ...` - Pick one option at random (up to 10)",
+                        "`!choice` / `!pilih a, b, c` - Same picker via prefix command (works in DMs)"
                     ].join("\n"),
                     inline: false
                 },

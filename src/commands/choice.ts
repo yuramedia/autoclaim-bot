@@ -4,11 +4,8 @@
  */
 
 import { SlashCommandBuilder, type ChatInputCommandInteraction, MessageFlags } from "discord.js";
-import { buildChoiceEmbed, normalizeChoices, pickRandomChoice } from "../utils/random-choice";
+import { buildChoiceEmbed, MAX_CHOICES, normalizeChoices, pickRandomChoice } from "../utils/random-choice";
 import { logger } from "../core/logger";
-
-/** Maximum number of choices accepted by the slash command. */
-export const MAX_CHOICES = 10;
 
 /**
  * Slash command data for the random choice command.

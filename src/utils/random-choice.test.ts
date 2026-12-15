@@ -28,4 +28,11 @@ describe("buildChoiceEmbed", () => {
         expect(json.fields?.[0]?.value).toContain("first");
         expect(json.fields?.[0]?.value).toContain("second");
     });
+
+    test("marks choices hidden by the 10-item display cap", () => {
+        const choices = Array.from({ length: 12 }, (_, index) => `option ${index + 1}`);
+        const json = buildChoiceEmbed(choices, "option 12").toJSON();
+        expect(json.fields?.[0]?.name).toBe("Options (12)");
+        expect(json.fields?.[0]?.value).toContain("…and 2 more");
+    });
 });

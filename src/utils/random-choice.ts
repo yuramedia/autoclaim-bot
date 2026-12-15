@@ -6,6 +6,9 @@
 import { randomInt } from "crypto";
 import { EmbedBuilder } from "discord.js";
 
+/** Maximum number of choices accepted by both the slash and prefix commands. */
+export const MAX_CHOICES = 10;
+
 /**
  * Normalise raw user input into a unique list of non-empty choices.
  * @param values - Raw option strings
@@ -43,16 +46,19 @@ export function pickRandomChoice(choices: string[]): string | null {
  * @param picked - The randomly selected choice
  */
 export function buildChoiceEmbed(choices: string[], picked: string): EmbedBuilder {
+    const shown = choices.slice(0, MAX_CHOICES);
+    const lines = shown.map(choice => `• ${choice}`);
+    if (choices.length > MAX_CHOICES) {
+        lines.push(`…and ${choices.length - MAX_CHOICES} more`);
+    }
+
     return new EmbedBuilder()
         .setTitle("🎲 Random Choice")
         .setColor(0x5865f2)
         .setDescription(`**${picked}**`)
         .addFields({
             name: `Options (${choices.length})`,
-            value: choices
-                .map(choice => `• ${choice}`)
-                .join("\n")
-                .slice(0, 1000),
+            value: lines.join("\n").slice(0, 1000),
             inline: false
         })
         .setTimestamp();

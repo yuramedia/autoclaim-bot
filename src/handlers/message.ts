@@ -17,7 +17,7 @@ import { getCachedGuildSettings, type IGuildSettings } from "../database/models/
 import { getMaxDownloadSize } from "../constants/media-downloader";
 import { checkAntihack } from "./antihack";
 import { logger } from "../core/logger";
-import { buildChoiceEmbed, normalizeChoices, pickRandomChoice } from "../utils/random-choice";
+import { buildChoiceEmbed, MAX_CHOICES, normalizeChoices, pickRandomChoice } from "../utils/random-choice";
 
 import type { VKRFormat } from "../types/media-downloader";
 
@@ -110,6 +110,10 @@ export async function handlePrefixChoice(message: Message): Promise<boolean> {
             await message.reply("❌ Provide at least two distinct choices, separated by commas.");
             return true;
         }
+        if (choices.length > MAX_CHOICES) {
+            await message.reply(`❌ Too many choices (maximum ${MAX_CHOICES}).`);
+            return true;
+        }
 
         const picked = pickRandomChoice(choices);
         if (!picked) return true;
@@ -136,36 +140,37 @@ export async function handlePrefixChoice(message: Message): Promise<boolean> {
  */
 export async function handleMessage(message: Message): Promise<void> {
     try {
-        // Skip if no guild (DMs)
-        if (!message.guild) return;
-
-        // Skip bot messages
+        // Skip bot and webhook messages
         if (message.author.bot) return;
-
-        // Skip webhook messages
         if (message.webhookId) return;
 
-        // Prefix choice commands work in guilds and DMs, before embed fix logic
+        let settings: IGuildSettings | undefined;
+
+        if (message.guild) {
+            // Skip if already processed (before hitting DB/antihack)
+            if (processedMessages.has(message.id)) return;
+            if (processedMessages.size >= MAX_PROCESSED_MESSAGES) {
+                const oldestMsg = processedMessages.values().next().value;
+                if (oldestMsg) processedMessages.delete(oldestMsg);
+            }
+            processedMessages.add(message.id);
+            const dedupTimer = setTimeout(() => processedMessages.delete(message.id), CACHE_TTL);
+            if (typeof dedupTimer.unref === "function") dedupTimer.unref();
+
+            // Get guild settings once (cached, single DB read per TTL window)
+            // and share it with the antihack check to avoid a duplicate query.
+            settings = await getCachedGuildSettings(message.guild.id);
+
+            // Antihack runs before utility commands so trap channels cannot be bypassed
+            const antihackTriggered = await checkAntihack(message, settings);
+            if (antihackTriggered) return;
+        }
+
+        // Prefix choice commands work in guilds (after antihack) and in DMs
         if (await handlePrefixChoice(message)) return;
 
-        // Skip if already processed (before hitting DB/antihack)
-        if (processedMessages.has(message.id)) return;
-        if (processedMessages.size >= MAX_PROCESSED_MESSAGES) {
-            const oldestMsg = processedMessages.values().next().value;
-            if (oldestMsg) processedMessages.delete(oldestMsg);
-        }
-        processedMessages.add(message.id);
-        const dedupTimer = setTimeout(() => processedMessages.delete(message.id), CACHE_TTL);
-        if (typeof dedupTimer.unref === "function") dedupTimer.unref();
-
-        // Get guild settings once (cached, single DB read per TTL window)
-        // and share it with the antihack check to avoid a duplicate query.
-        const settings = await getCachedGuildSettings(message.guild.id);
-
-        // Antihack: check if this is a trap channel message
-        // If triggered (user banned), stop all further processing
-        const antihackTriggered = await checkAntihack(message, settings);
-        if (antihackTriggered) return;
+        // Embed fix is guild-only
+        if (!message.guild || !settings) return;
 
         // Skip if embed fix is disabled
         if (!settings.embedFix.enabled) return;

@@ -138,7 +138,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     name: "🏙️ Silver Palace (Elementa)",
                     value: [
                         "1. Login at https://silverpalace.elementagames.com/special/gift/",
-                        "2. Paste `docs/silverpalace-payload-snippet.js` in the browser Console before clicking Redeem",
+                        "2. Paste [docs/silverpalace-payload-snippet.js](https://github.com/yuramedia/autoclaim-bot/blob/main/docs/silverpalace-payload-snippet.js) in the browser Console before clicking Redeem",
                         "3. Click Redeem with a dummy code — the payload is copied to your clipboard",
                         "4. `/setup-silverpalace payload:<paste>` (or fill the modal manually)",
                         "",

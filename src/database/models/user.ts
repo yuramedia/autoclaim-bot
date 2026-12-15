@@ -33,6 +33,17 @@ export interface IEndfieldData {
 }
 
 /**
+ * Interface representing Silver Palace (Elementa) redemption credentials.
+ * `credentials` is an encrypted JSON string of SilverPalaceCredentials.
+ */
+export interface ISilverPalaceData {
+    credentials: string;
+    accountName: string;
+    roleUid: string;
+    worldId: string;
+}
+
+/**
  * Interface representing the core User document structure stored in MongoDB.
  */
 export interface IUser extends Document {
@@ -40,6 +51,7 @@ export interface IUser extends Document {
     username: string;
     hoyolab?: IHoyolabData;
     endfield?: IEndfieldData;
+    silverPalace?: ISilverPalaceData;
     settings: {
         notifyOnClaim: boolean;
     };
@@ -75,12 +87,23 @@ const EndfieldSchema = new Schema<IEndfieldData>(
     { _id: false }
 );
 
+const SilverPalaceSchema = new Schema<ISilverPalaceData>(
+    {
+        credentials: { type: String, required: true },
+        accountName: { type: String, default: "Unknown" },
+        roleUid: { type: String, required: true },
+        worldId: { type: String, required: true }
+    },
+    { _id: false }
+);
+
 const UserSchema = new Schema<IUser>(
     {
         discordId: { type: String, required: true, unique: true },
         username: { type: String, required: true },
         hoyolab: { type: HoyolabSchema },
         endfield: { type: EndfieldSchema },
+        silverPalace: { type: SilverPalaceSchema },
         settings: {
             notifyOnClaim: { type: Boolean, default: true }
         }
@@ -236,6 +259,45 @@ export async function updateEndfieldCredentials(
 }
 
 /**
+ * Atomically stores encrypted Silver Palace (Elementa) credentials and role.
+ *
+ * @param discordId - The user's Discord ID.
+ * @param data - Encrypted credential blob plus role identifiers.
+ * @param username - Discord username for attribution.
+ */
+export async function updateSilverPalaceCredentials(
+    discordId: string,
+    data: { credentials: string; roleUid: string; worldId: string; accountName?: string },
+    username?: string
+): Promise<IUser> {
+    try {
+        const $set: Record<string, unknown> = {
+            "silverPalace.credentials": data.credentials,
+            "silverPalace.roleUid": data.roleUid,
+            "silverPalace.worldId": data.worldId,
+            "silverPalace.accountName": data.accountName || "Unknown"
+        };
+        if (username) {
+            $set.username = username;
+        }
+
+        const user = await User.findOneAndUpdate(
+            { discordId },
+            {
+                $set,
+                $setOnInsert: { settings: { notifyOnClaim: true } }
+            },
+            { new: true, upsert: true }
+        );
+
+        return user!;
+    } catch (error) {
+        logger.error(error, `[updateSilverPalaceCredentials] Failed for user ${discordId}`);
+        throw error;
+    }
+}
+
+/**
  * Atomically updates which Hoyolab games are selected for daily claims.
  */
 export async function updateHoyolabGames(discordId: string, games: Record<string, boolean>): Promise<IUser | null> {
@@ -331,9 +393,13 @@ export const deleteUser = deleteUserData;
 /**
  * Removes credentials and data for a specific service (Hoyolab or Endfield) from a user.
  */
-export async function removeUserService(discordId: string, service: "hoyolab" | "endfield"): Promise<boolean> {
+export async function removeUserService(
+    discordId: string,
+    service: "hoyolab" | "endfield" | "silverpalace"
+): Promise<boolean> {
     try {
-        const result = await User.updateOne({ discordId }, { $unset: { [service]: "" } });
+        const field = service === "silverpalace" ? "silverPalace" : service;
+        const result = await User.updateOne({ discordId }, { $unset: { [field]: "" } });
         return (result.modifiedCount ?? 0) > 0;
     } catch (error) {
         logger.error(error, `[removeUserService] Failed for user ${discordId} on ${service}`);

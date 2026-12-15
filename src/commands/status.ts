@@ -5,7 +5,7 @@
 
 import { SlashCommandBuilder, type ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from "discord.js";
 import { User, getUserRecentClaimHistory } from "../database";
-import { DEFAULT_HOYOLAB_GAMES, GAME_DISPLAY_NAMES } from "../constants";
+import { DEFAULT_HOYOLAB_GAMES, GAME_DISPLAY_NAMES, SILVER_PALACE } from "../constants";
 import { formatUtc8DateTime, discordTimestamp } from "../utils/time";
 import { logger } from "../core/logger";
 
@@ -90,6 +90,25 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
         } else {
             embed.addFields({
                 name: "🎮 Endfield",
+                value: "❌ Not configured",
+                inline: false
+            });
+        }
+
+        // Silver Palace (Elementa) — credentials stay encrypted; only role metadata is shown
+        if (user.silverPalace) {
+            embed.addFields({
+                name: `🏙️ ${SILVER_PALACE.name}`,
+                value: [
+                    `**Account:** ${user.silverPalace.accountName || "Unknown"}`,
+                    `**Role UID:** ${user.silverPalace.roleUid}`,
+                    `**Server:** ${user.silverPalace.worldId}`
+                ].join("\n"),
+                inline: false
+            });
+        } else {
+            embed.addFields({
+                name: `🏙️ ${SILVER_PALACE.name}`,
                 value: "❌ Not configured",
                 inline: false
             });

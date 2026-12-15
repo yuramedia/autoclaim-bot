@@ -78,3 +78,12 @@ export type {
 
 // NekoBT types
 export type { NekoBTTorrentResponse, NekoBTTorrentData, NekoBTUploader, NekoBTGroup } from "./nekobt";
+
+// Silver Palace types
+export type {
+    SilverPalaceCredentials,
+    SilverPalaceRole,
+    SilverPalaceRedeemResult,
+    SilverPalaceHistoryEntry,
+    SilverPalaceHistoryPage
+} from "./silverpalace";

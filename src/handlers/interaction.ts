@@ -13,6 +13,7 @@ import {
 import { commands } from "../commands";
 import { handleHoyolabModal } from "./hoyolab-modal";
 import { handleEndfieldModal } from "./endfield-modal";
+import { handleSilverPalaceModal } from "./silverpalace-modal";
 import { handleHoyolabSelect } from "./hoyolab-select";
 import { handleResolutionSelect } from "./resolution-select";
 import { handleInteractionError } from "../utils/error-handler";
@@ -91,6 +92,9 @@ async function handleModal(interaction: Interaction): Promise<void> {
                 break;
             case "setup-endfield-modal":
                 await handleEndfieldModal(interaction);
+                break;
+            case "setup-silverpalace-modal":
+                await handleSilverPalaceModal(interaction);
                 break;
             default:
                 logger.warn(`[Modal] Unknown modal: ${interaction.customId}`);

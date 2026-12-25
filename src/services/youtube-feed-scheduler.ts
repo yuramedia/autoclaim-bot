@@ -180,11 +180,11 @@ async function checkAllFeeds(service: YouTubeFeedService): Promise<void> {
                 channelIndex++;
 
                 const region = channelToRegionMap.get(ytChannelId) || "ID";
-                const [rssEntries, webEntries, channelIcon] = await Promise.all([
-                    service.fetchFeed(ytChannelId),
-                    service.fetchVideosFromWeb(ytChannelId, region),
-                    service.getChannelIcon(ytChannelId)
-                ]);
+                const { rssEntries, webEntries, channelIcon } = await Promise.allKeyed({
+                    rssEntries: service.fetchFeed(ytChannelId),
+                    webEntries: service.fetchVideosFromWeb(ytChannelId, region),
+                    channelIcon: service.getChannelIcon(ytChannelId)
+                });
 
                 // Merge RSS & Web scraper entries uniquely by videoId
                 // RSS entries are preferred (they have accurate published dates)

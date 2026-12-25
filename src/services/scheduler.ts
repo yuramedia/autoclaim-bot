@@ -391,7 +391,10 @@ async function executeUserClaims(user: ClaimUserRecord): Promise<void> {
         }
     };
 
-    const [hoyolabOutcome, endfieldOutcome] = await Promise.all([claimHoyolab(), claimEndfield()]);
+    const { hoyolab: hoyolabOutcome, endfield: endfieldOutcome } = await Promise.allKeyed({
+        hoyolab: claimHoyolab(),
+        endfield: claimEndfield()
+    });
     const outcomes = [hoyolabOutcome, endfieldOutcome].filter((o): o is ServiceClaimOutcome => o !== null);
     if (outcomes.length === 0) return;
 

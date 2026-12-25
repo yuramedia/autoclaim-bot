@@ -37,10 +37,10 @@ jobs:
               run: bun run lint
 
             - name: Type Check
-              run: bunx tsc --noEmit
+              run: bun run typecheck
 
             - name: Run Tests
-              run: bun test --preload ./src/test-setup.ts
+              run: bun test
 
     build:
         needs: test

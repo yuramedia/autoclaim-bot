@@ -15,14 +15,14 @@ This is a Discord bot for daily claims (Hoyolab, Endfield/SKPORT), Crunchyroll/U
 - **Framework**: Discord.js
 - **Database**: MongoDB
 - **Language**: TypeScript
-- **Formatter**: Oxfmt (config: `.oxfmtrc.json`)
-- **Linter**: Oxlint (config: `.oxlintrc.json`)
+- **Formatter**: Bun 1.5 built-in `bun fmt` (reads `.oxfmtrc.json`)
+- **Linter**: Bun 1.5 built-in `bun lint` (reads `.oxlintrc.json`)
 
 ## Code Conventions
 
 ### File Structure
 
-- Commands go in `src/commands/`
+- Commands go in `src/commands/` and are auto-registered via `import.meta.glob` in `src/commands/index.ts`
 - Services go in `src/services/`
 - Interaction/modal/select handlers go in `src/handlers/`
 - Types/interfaces go in `src/types/`
@@ -52,10 +52,10 @@ This is a Discord bot for daily claims (Hoyolab, Endfield/SKPORT), Crunchyroll/U
 - `bun run start` - Start the bot (sharded)
 - `bun run deploy` - Deploy slash commands to Discord
 - `bun run test` - Run the test suite
-- `bun run typecheck` - Type-check with tsc --noEmit
-- `bun run format` - Format all files with Oxfmt
+- `bun run typecheck` - Type-check with built-in `bun check`
+- `bun run format` - Format all files with built-in `bun fmt`
 - `bun run format:check` - Check formatting without writing
-- `bun run lint` - Lint `src/` with Oxlint
+- `bun run lint` - Lint with built-in `bun lint`
 - `bun run lint:fix` - Auto-fix lint issues
 
 ## Best Practices

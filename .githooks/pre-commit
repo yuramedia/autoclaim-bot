@@ -6,14 +6,14 @@
 #   1. Auto-format staged files with Bun's built-in formatter (bun fmt --staged),
 #      then re-stage them
 #   2. Lint staged files with Bun's built-in linter (bun lint --staged)
-#   3. Run the full test suite (fast enough at ~2.5s to run unconditionally)
+#   3. Run the full test suite with plain `bun test` (fast enough at ~2.7s to
+#      run unconditionally; preload comes from bunfig.toml)
 #
 # Uses Bun 1.5 built-ins; both --staged commands exit cleanly when none of the
 # staged files need formatting/linting (e.g. committing only this hook).
 #
-# Deliberately NOT included here: full type-checking (bun check).
-# That runs in .githooks/pre-push instead (and via `bun test --check`), so
-# day-to-day commits stay fast.
+# Deliberately NOT included here: full type-checking (`bun check` / `bun test --check`).
+# That runs in .githooks/pre-push and CI instead, so day-to-day commits stay fast.
 #
 # Note: this formats the full working-tree contents of each staged file.
 # If you partially stage a file (`git add -p`), any *unstaged* edits in
@@ -36,6 +36,6 @@ echo "→ Linting staged files..."
 bun lint --no-script --staged
 
 echo "→ Running tests..."
-bun run test
+bun test
 
 echo "✅ Pre-commit checks passed."

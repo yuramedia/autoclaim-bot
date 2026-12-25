@@ -4,8 +4,8 @@
 # against the whole project (not just staged files).
 #
 # Uses Bun 1.5's built-in type checker (`bun check`, ~0.6s), formatter and
-# linter, plus `bun test --check` (type-checks before running tests).
-# Preload for tests is configured in bunfig.toml.
+# linter, plus plain `bun test` (preload configured in bunfig.toml) so the
+# type-check runs exactly once.
 #
 # Bypass in an emergency with: git push --no-verify
 
@@ -22,6 +22,6 @@ echo "→ Type-checking..."
 bun run typecheck
 
 echo "→ Running tests..."
-bun run test
+bun test
 
 echo "✅ Pre-push checks passed."

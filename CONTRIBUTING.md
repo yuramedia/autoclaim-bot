@@ -83,7 +83,7 @@ chmod +x .githooks/*   # jaga-jaga kalau executable bit hilang saat transfer/zip
 ```
 
 - **pre-commit** — format + lint file yang di-stage (`bun fmt --staged`, `bun lint --staged`), lalu jalankan full test suite (~2.5s total)
-- **pre-push** — mirror penuh CI: `format:check`, `lint`, `typecheck` (`bun check`, ~0.6s), `test` (`bun test --check`)
+- **pre-push** — mirror penuh CI: `format:check`, `lint`, `typecheck` (`bun check`, ~0.6s), `test` (`bun test`)
 
 Darurat dan perlu skip? `git commit --no-verify` / `git push --no-verify`. CI tetap akan menjalankan check yang sama di PR, jadi ini cuma menunda, bukan menghindari.
 

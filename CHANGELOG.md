@@ -30,6 +30,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Silver Palace redeem support** — service Elementa terpisah, `/setup-silverpalace`, `/redeem manual silverpalace <code>`; endpoint/parameter diverifikasi di issue #36 dan berhasil dites live
 - Dokumentasi Silver Palace di README — cara ambil kredensial dari Network payload, format `roleId:worldId`, dan penegasan bahwa kode HoYoLAB tidak berlaku
 - `/choice` dan prefix `!choice` / `!pilih` — pilih satu opsi secara acak dari daftar (maks 10 opsi slash; prefix memakai koma, tersedia juga di DM)
+- `/embed-settings color` & `color-reset` — kustomisasi warna embed via **ColorPicker** modal (discord.js 14.29.0)
+- Update dependensi ke versi terbaru (`discord.js` 14.29.0, `typescript` 7.1.2, `oxlint` 1.99.0, `mongoose` 9.13.6, dll.) dan hapus `@types/node-cron` yang sudah deprecated
 - `CR_ETP_RT` — konfigurasi cookie `etp_rt` untuk auth Crunchyroll account-scoped
 - `src/services/crunchyroll-auth.ts` + test — builder request `etp_rt_cookie` dan `maskCredential()`
 - `config.env` — centralize `NODE_ENV` ke `src/config.ts`

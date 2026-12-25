@@ -17,6 +17,15 @@ export type HttpOptions = Omit<RequestInit, "signal"> & {
 };
 
 /**
+ * Dedicated keep-alive connection pool for outbound requests (Bun 1.5).
+ * Passed as `session` to global `fetch` so tests can still replace `globalThis.fetch`.
+ */
+const fetchSession =
+    typeof Bun !== "undefined"
+        ? new Bun.FetchSession({ keepAlive: { idleTimeout: 30, maxIdleSockets: 16 } })
+        : undefined;
+
+/**
  * Fetch a URL with a mandatory abort timeout.
  * On timeout the returned promise rejects with a TimeoutError, mirroring
  * native fetch behaviour for aborted requests.
@@ -27,7 +36,11 @@ export type HttpOptions = Omit<RequestInit, "signal"> & {
  */
 export async function fetchWithTimeout(url: string, options: HttpOptions = {}): Promise<Response> {
     const { timeoutMs = DEFAULT_HTTP_TIMEOUT_MS, ...init } = options;
-    return fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    return fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(timeoutMs),
+        ...(fetchSession ? { session: fetchSession } : {})
+    });
 }
 
 /**

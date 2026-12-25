@@ -8,18 +8,17 @@
         "dev": "bun --watch run src/index.ts",
         "deploy": "bun run src/deploy-commands.ts",
         "migrate:hoyolab-games": "bun run scripts/migrate-hoyolab-games.ts",
-        "test": "bun test --preload ./src/test-setup.ts",
-        "typecheck": "bunx tsc --noEmit",
-        "format": "bun fmt .",
-        "format:check": "bun fmt --check",
-        "lint": "bunx oxlint",
-        "lint:fix": "bunx oxlint --fix",
+        "test": "bun test --check",
+        "typecheck": "bun check --no-script",
+        "format": "bun fmt --no-script",
+        "format:check": "bun fmt --no-script --check",
+        "lint": "bun lint --no-script",
+        "lint:fix": "bun lint --no-script --fix",
         "postinstall": "git config core.hooksPath .githooks 2>/dev/null || true"
     },
     "devDependencies": {
         "@types/bun": "^1.5.0",
         "@types/he": "^1.2.3",
-        "oxlint": "^1.99.0",
         "typescript": "^7.1.2"
     },
     "dependencies": {

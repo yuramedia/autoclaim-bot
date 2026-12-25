@@ -1,26 +1,28 @@
 ---
-description: Rules for using Oxc tools (Oxfmt formatter and Oxlint linter) in this project
+description: Rules for formatting and linting via Bun 1.5 built-ins with Oxc configs in this project
 activation: always_on
 ---
 
-# Oxc Tools Rules
+# Formatter & Linter Rules
 
-This project uses **Oxfmt** for formatting and **Oxlint** for linting. Do **not** use Prettier or ESLint.
+This project uses Bun 1.5's built-in **`bun fmt`** and **`bun lint`**, configured with `.oxfmtrc.json` and `.oxlintrc.json`. Do **not** use Prettier or ESLint.
 
-## Formatter — Oxfmt
+## Formatter — `bun fmt`
 
 Config file: `.oxfmtrc.json`
 
 - Run: `bun run format` (writes in place)
 - Check: `bun run format:check` (CI mode, no writes)
+- Staged files only: `bun fmt --staged`
 - Settings: `tabWidth: 4`, `printWidth: 120`, `trailingComma: "none"`, `arrowParens: "avoid"`
 
-## Linter — Oxlint
+## Linter — `bun lint`
 
 Config file: `.oxlintrc.json`
 
 - Run: `bun run lint`
 - Auto-fix: `bun run lint:fix`
+- Staged files only: `bun lint --staged`
 - Active plugins: `typescript`, `unicorn`, `oxc`
 - Active categories: `correctness` (error), `suspicious` (warn)
 
@@ -58,5 +60,5 @@ Both tools must pass in CI before merging, together with typecheck and tests:
 bun run format:check
 bun run lint
 bun run typecheck
-bun test --preload ./src/test-setup.ts
+bun test --check
 ```

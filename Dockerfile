@@ -12,8 +12,11 @@ ENV NODE_ENV=production
 # Copy only dependency files first for better caching
 COPY package.json bun.lock ./
 
-# Install dependencies (frozen lockfile for consistency)
-RUN bun install --frozen-lockfile --production
+# Cache dependency tarballs separately from installation (Bun 1.5)
+RUN bun pm fetch
+
+# Install production dependencies offline from the warmed cache
+RUN bun install --offline --frozen-lockfile --production
 
 # ==========================================
 # Stage 2: Runner - Lightweight production image

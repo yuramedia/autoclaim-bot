@@ -106,14 +106,14 @@ export async function fetchCrunchyrollLanguages(): Promise<void> {
         const timedTextUrl = "https://static.crunchyroll.com/config/i18n/v3/timed_text_languages.json";
         const audioUrl = "https://static.crunchyroll.com/config/i18n/v3/audio_languages.json";
 
-        const [timedTextRes, audioRes] = (await Promise.all([
-            fetchWithTimeout(timedTextUrl, { timeoutMs: 8000 })
+        const { timedText: timedTextRes, audio: audioRes } = await Promise.allKeyed({
+            timedText: fetchWithTimeout(timedTextUrl, { timeoutMs: 8000 })
                 .then(res => (res.ok ? res.json() : null))
                 .catch(() => null),
-            fetchWithTimeout(audioUrl, { timeoutMs: 8000 })
+            audio: fetchWithTimeout(audioUrl, { timeoutMs: 8000 })
                 .then(res => (res.ok ? res.json() : null))
                 .catch(() => null)
-        ])) as [unknown, unknown];
+        });
 
         const merged: Record<string, string> = {};
 

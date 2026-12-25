@@ -80,8 +80,8 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
         const embed = new EmbedBuilder().setTitle("🎁 Daily Claim Results").setColor(0x00ae86).setTimestamp();
 
         // Run services in parallel — isolate failures per service so partial results still render
-        const [hoyolabField, endfieldField] = await Promise.all([
-            (async (): Promise<{ name: string; value: string } | null> => {
+        const { hoyolab: hoyolabField, endfield: endfieldField } = await Promise.allKeyed({
+            hoyolab: (async (): Promise<{ name: string; value: string } | null> => {
                 if ((service !== "all" && service !== "hoyolab") || !user.hoyolab?.token) return null;
                 try {
                     const hoyolabDecrypt = decryptTokenCompat(user.hoyolab.token);
@@ -131,7 +131,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     return { name: "🌟 Hoyolab", value: `❌ Error: ${msg}` };
                 }
             })(),
-            (async (): Promise<{ name: string; value: string } | null> => {
+            endfield: (async (): Promise<{ name: string; value: string } | null> => {
                 if ((service !== "all" && service !== "endfield") || !user.endfield?.accountToken) return null;
                 try {
                     const endfieldDecrypt = decryptTokenCompat(user.endfield.accountToken);
@@ -168,7 +168,7 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                     return { name: "🎮 Endfield", value: `❌ Error: ${msg}` };
                 }
             })()
-        ]);
+        });
 
         let hasResults = false;
         if (hoyolabField) {

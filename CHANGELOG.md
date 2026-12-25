@@ -8,6 +8,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Adopsi fitur Bun 1.5** — pindah ke built-in `bun check`, `bun lint`, `bun fmt` (menggantikan `bunx tsc`, `bunx oxlint`, `bunx oxfmt`), `bunfig.toml` untuk test preload, `bun test --check`, dan `bun lint/fmt --staged` di pre-commit hook; `oxlint` dihapus dari devDependencies
+- `import.meta.glob` di `src/commands/index.ts` — command baru di `src/commands/` otomatis terdaftar tanpa edit manual
+- `Bun.FetchSession` di `src/utils/http.ts` — connection pool keep-alive khusus untuk semua request `fetchWithTimeout`
+- `Promise.allKeyed()` di `claim.ts`, `scheduler.ts`, `youtube-feed-scheduler.ts`, dan `languages.ts` — hasil parallel diakses by name
+- `Dockerfile`: `bun pm fetch` + `bun install --offline --frozen-lockfile --production` untuk cache dependensi terpisah
+- Test baru: `src/utils/http.test.ts` dan `src/commands/index.test.ts`
+
 ### Fixed
 
 - **Crunchyroll account auth ditolak (`unsupported_grant_type`)** — `requestAccountAuth()` sekarang hanya memakai `grant_type=etp_rt_cookie`; password grant dihapus karena sudah tidak berlaku

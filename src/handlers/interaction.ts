@@ -14,6 +14,7 @@ import { commands } from "../commands";
 import { handleHoyolabModal } from "./hoyolab-modal";
 import { handleEndfieldModal } from "./endfield-modal";
 import { handleSilverPalaceModal } from "./silverpalace-modal";
+import { EMBED_COLOR_MODAL_ID, handleEmbedColorModal } from "./embed-color-modal";
 import { handleHoyolabSelect } from "./hoyolab-select";
 import { handleResolutionSelect } from "./resolution-select";
 import { handleInteractionError } from "../utils/error-handler";
@@ -95,6 +96,9 @@ async function handleModal(interaction: Interaction): Promise<void> {
                 break;
             case "setup-silverpalace-modal":
                 await handleSilverPalaceModal(interaction);
+                break;
+            case EMBED_COLOR_MODAL_ID:
+                await handleEmbedColorModal(interaction);
                 break;
             default:
                 logger.warn(`[Modal] Unknown modal: ${interaction.customId}`);

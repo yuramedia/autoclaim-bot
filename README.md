@@ -89,6 +89,8 @@ Script ini menulis keenam flag game ke `true` untuk user yang sudah punya token;
 | `/remove`         | Hapus token dari database (termasuk `silverpalace`) |
 | `/antihack`       | Kelola kanal jebakan akun compromise                |
 
+`/embed-settings color` membuka **color picker** Discord untuk mengatur warna embed auto-fix server; `/embed-settings color-reset` mengembalikan ke warna default tiap platform.
+
 ### 📺 Crunchyroll & Anime Feed
 
 | Command             | Description                                  |

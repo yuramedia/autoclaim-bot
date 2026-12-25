@@ -17,6 +17,8 @@ export interface IEmbedFixSettings {
     richEmbeds: boolean;
     disabledPlatforms: PlatformId[];
     deleteReaction: string;
+    /** Optional guild-wide embed color override (RGB int), null uses per-platform colors. */
+    color: number | null;
 }
 
 /**
@@ -85,7 +87,8 @@ const EmbedFixSettingsSchema = new Schema<IEmbedFixSettings>(
         autoUpload: { type: Boolean, default: true },
         richEmbeds: { type: Boolean, default: true },
         disabledPlatforms: { type: [String], default: [] },
-        deleteReaction: { type: String, default: "❌" }
+        deleteReaction: { type: String, default: "❌" },
+        color: { type: Number, default: null }
     },
     { _id: false }
 );
@@ -276,6 +279,7 @@ export async function updateEmbedFixSettings(
         if (updates.richEmbeds !== undefined) $set["embedFix.richEmbeds"] = updates.richEmbeds;
         if (updates.disabledPlatforms !== undefined) $set["embedFix.disabledPlatforms"] = updates.disabledPlatforms;
         if (updates.deleteReaction !== undefined) $set["embedFix.deleteReaction"] = updates.deleteReaction;
+        if (updates.color !== undefined) $set["embedFix.color"] = updates.color;
 
         const settings = await GuildSettings.findOneAndUpdate({ guildId }, { $set }, { new: true, upsert: true });
         invalidateGuildSettingsCache(guildId);

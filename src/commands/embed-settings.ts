@@ -14,6 +14,7 @@ import { getGuildSettings, updateEmbedFixSettings } from "../database/models/gui
 import { PLATFORMS } from "../constants";
 import { PlatformId } from "../types";
 import { logger } from "../core/logger";
+import { buildEmbedColorModal } from "../handlers/embed-color-modal";
 
 /**
  * Slash command data for the embed-settings command.
@@ -49,6 +50,8 @@ export const data = new SlashCommandBuilder()
             )
             .addBooleanOption(opt => opt.setName("enabled").setDescription("Enable this platform").setRequired(true))
     )
+    .addSubcommand(sub => sub.setName("color").setDescription("Choose a custom embed color with a color picker"))
+    .addSubcommand(sub => sub.setName("color-reset").setDescription("Reset to default per-platform embed colors"))
     .addSubcommand(sub => sub.setName("status").setDescription("Show current embed fix settings"));
 
 /**
@@ -67,9 +70,17 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
             return;
         }
 
+        const subcommand = interaction.options.getSubcommand();
+
+        // Modals must be shown before deferring the reply
+        if (subcommand === "color") {
+            const current = await getGuildSettings(interaction.guildId);
+            await interaction.showModal(buildEmbedColorModal(current.embedFix.color));
+            return;
+        }
+
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        const subcommand = interaction.options.getSubcommand();
         const settings = await getGuildSettings(interaction.guildId);
 
         switch (subcommand) {
@@ -147,6 +158,12 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                 break;
             }
 
+            case "color-reset": {
+                await updateEmbedFixSettings(interaction.guildId, { color: null });
+                await interaction.editReply({ content: "✅ Embed color reset to default per-platform colors." });
+                break;
+            }
+
             case "status": {
                 const embed = new EmbedBuilder()
                     .setTitle("🔧 Embed Fix Settings")
@@ -165,6 +182,14 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
                         {
                             name: "Rich Embeds",
                             value: settings.embedFix.richEmbeds ? "✅ Enabled" : "❌ Disabled",
+                            inline: true
+                        },
+                        {
+                            name: "Embed Color",
+                            value:
+                                settings.embedFix.color !== null
+                                    ? `\`#${settings.embedFix.color.toString(16).padStart(6, "0")}\``
+                                    : "Default (per-platform)",
                             inline: true
                         }
                     );

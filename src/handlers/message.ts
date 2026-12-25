@@ -18,6 +18,7 @@ import { getMaxDownloadSize } from "../constants/media-downloader";
 import { checkAntihack } from "./antihack";
 import { logger } from "../core/logger";
 import { buildChoiceEmbed, MAX_CHOICES, normalizeChoices, pickRandomChoice } from "../utils/random-choice";
+import { applyGuildEmbedColor } from "../utils/embed-color";
 
 import type { VKRFormat } from "../types/media-downloader";
 
@@ -410,11 +411,7 @@ async function processUrl(message: Message, processed: ProcessedUrl, settings: I
         }
 
         // Apply guild-wide embed color override when configured
-        if (settings.embedFix.color !== null) {
-            for (const embed of embeds) {
-                embed.setColor(settings.embedFix.color);
-            }
-        }
+        applyGuildEmbedColor(embeds, settings.embedFix.color);
 
         // Skip if nothing to send
         if (!content && embeds.length === 0 && files.length === 0 && components.length === 0) return false;

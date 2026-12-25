@@ -39,7 +39,11 @@ export function buildEmbedColorModal(currentColor: number | null = null): ModalB
  * Handles the embed color modal submission.
  * @param interaction - Modal submit interaction from Discord
  */
-export async function handleEmbedColorModal(interaction: ModalSubmitInteraction): Promise<void> {
+export async function handleEmbedColorModal(
+    interaction: ModalSubmitInteraction,
+    saveColor: (guildId: string, color: number) => Promise<unknown> = (guildId, color) =>
+        updateEmbedFixSettings(guildId, { color })
+): Promise<void> {
     try {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
@@ -55,7 +59,7 @@ export async function handleEmbedColorModal(interaction: ModalSubmitInteraction)
             return;
         }
 
-        await updateEmbedFixSettings(guildId, { color });
+        await saveColor(guildId, color);
         const hex = color.toString(16).padStart(6, "0");
         await interaction.editReply({ content: `✅ Embed color set to \`#${hex}\`.` });
     } catch (error) {

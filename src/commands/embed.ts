@@ -28,6 +28,8 @@ import { PlatformId } from "../types/embed-fix";
 import { PLATFORMS } from "../constants/embed-fix";
 import { getMaxDownloadSize } from "../constants/media-downloader";
 import { DOWNLOADABLE_PLATFORMS, createResolutionSelectMenu } from "../handlers/message";
+import { getCachedGuildSettings } from "../database/models/guild-settings";
+import { applyGuildEmbedColor } from "../utils/embed-color";
 
 /**
  * Slash command definition for the embed command
@@ -236,6 +238,11 @@ export async function execute(interaction: ChatInputCommandInteraction): Promise
         }
 
         // ── Send result ──────────────────────────────────────────────
+
+        if (interaction.guildId && embeds.length > 0) {
+            const settings = await getCachedGuildSettings(interaction.guildId);
+            applyGuildEmbedColor(embeds, settings.embedFix.color);
+        }
 
         if (embeds.length > 0 || files.length > 0 || components.length > 0) {
             await interaction.editReply({
